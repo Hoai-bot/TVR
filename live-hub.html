@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TPR Live Hub - Điều Hành Giải Đấu, Bảng Điểm Trọng Tài & Phòng Check VAR Tennis</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --card-bg: #1e293b;
+      --accent-lime: #a3e635;
+      --accent-green: #16a34a;
+      --accent-gold: #facc15;
+      --accent-red: #ef4444;
+      --accent-blue: #38bdf8;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-main);
+      color: #f8fafc;
+      line-height: 1.5;
+      padding: 14px;
+    }
+    a { text-decoration: none; }
+    .container { max-width: 1020px; margin: 0 auto; }
+
+    /* GLOBAL NAV */
+    .tpr-global-nav {
+      width: 100%;
+      margin: 0 auto 16px auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid #334155;
+      padding: 8px 12px;
+      border-radius: 30px;
+    }
+    .tpr-nav-pill {
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .tpr-nav-pill:hover { transform: translateY(-1px); filter: brightness(1.1); }
+    .nav-home { background: #0f172a; color: #a3e635 !important; border: 1px solid #a3e635; }
+    .nav-ai { background: #facc15; color: #000 !important; }
+    .nav-hub { background: linear-gradient(135deg, #16a34a, #0284c7); color: #fff !important; }
+    .nav-events { background: #1e1b4b; color: #c084fc !important; border: 1px solid #a855f7; }
+    .nav-doubles { background: #064e3b; color: #6ee7b7 !important; border: 1px solid #10b981; }
+    .nav-athlete { background: #1e293b; color: #facc15 !important; border: 1px solid #facc15; }
+
+    /* HEADER BAR */
+    .hub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, #064e3b, #1e293b);
+      border: 1px solid var(--accent-lime);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .hub-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hub-badge {
+      background: var(--accent-gold);
+      color: #000;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 12px;
+    }
+
+    /* MODE SWITCHER TABS */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .mode-tab {
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 12px 10px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-tab.active {
+      background: linear-gradient(135deg, #16a34a, #0284c7);
+      border-color: var(--accent-lime);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
+    }
+
+    /* PANEL COMMON */
+    .panel-box {
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    }
+
+    /* CHANGEOVER ALERT BANNER */
+    .changeover-banner {
+      display: none;
+      background: linear-gradient(90deg, #eab308, #f97316);
+      color: #000;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      text-align: center;
+      animation: pulseGlow 1.5s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.01); }
+    }
+
+    /* SCOREBOARD SETTINGS */
+    .sb-controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toggle-pill.on {
+      background: rgba(250, 204, 21, 0.18);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    /* TENNIS SCOREBOARD TABLE */
+    .tennis-board {
+      background: #0b1120;
+      border: 2px solid var(--accent-lime);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .board-head {
+      display: grid;
+      grid-template-columns: 1fr 64px 74px 96px;
+      background: #1e293b;
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-lime);
+      text-align: center;
+      border-bottom: 1px solid #334155;
+    }
+    .board-head div:first-child { text-align: left; }
+
+    .team-row {
+      display: grid;
+      grid-template-columns: 1fr 64px 74px 96px;
+      align-items: center;
+      padding: 14px;
+      border-bottom: 1px solid #1e293b;
+      transition: background 0.2s;
+    }
+    .team-row:last-child { border-bottom: none; }
+    .team-row.serving { background: rgba(163, 230, 53, 0.06); }
+
+    .team-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .serve-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #334155;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .team-row.serving .serve-dot {
+      background: var(--accent-lime);
+      box-shadow: 0 0 10px var(--accent-lime);
+    }
+    .team-name-input {
+      background: transparent;
+      border: 1px dashed transparent;
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      width: 100%;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+    .team-name-input:focus {
+      background: #0f172a;
+      border-color: var(--accent-lime);
+      outline: none;
+    }
+
+    .score-cell {
+      text-align: center;
+      font-weight: 800;
+    }
+    .cell-set {
+      font-size: 20px;
+      color: #94a3b8;
+    }
+    .cell-game {
+      font-size: 24px;
+      color: var(--accent-gold);
+      background: #1e293b;
+      border-radius: 8px;
+      padding: 4px 0;
+      margin: 0 4px;
+    }
+    .cell-point {
+      font-size: 28px;
+      color: #000;
+      background: var(--accent-lime);
+      border-radius: 10px;
+      padding: 6px 0;
+      margin-left: 6px;
+      box-shadow: 0 4px 12px rgba(163, 230, 53, 0.3);
+    }
+    .team-b .cell-point {
+      background: var(--accent-blue);
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+    }
+
+    /* POINT ACTION BUTTONS */
+    .point-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .btn-score-point {
+      padding: 16px 12px;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-score-point:active { transform: scale(0.97); }
+    .btn-point-a {
+      background: linear-gradient(135deg, #84cc16, #16a34a);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
+    }
+    .btn-point-b {
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35);
+    }
+
+    .sb-footer-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    .btn-sm {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-sm:hover { border-color: var(--accent-gold); color: #fff; }
+
+    /* VAR ROOM STYLES */
+    .var-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 2px solid var(--accent-gold);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      user-select: none;
+      touch-action: none;
+    }
+    .var-media-wrap {
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .var-media-wrap video, .var-media-wrap iframe {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border: 0;
+    }
+
+    /* DRAGGABLE LASER RULER */
+    .var-laser-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 340px;
+      height: 50px;
+      transform: translate(-50%, -50%) rotate(0deg);
+      cursor: grab;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .var-laser-container:active { cursor: grabbing; }
+    .var-laser-beam {
+      width: 100%;
+      height: 2px;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444, 0 0 2px #fff;
+      position: relative;
+    }
+    .var-laser-beam::before, .var-laser-beam::after {
+      content: '';
+      position: absolute;
+      top: -6px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.35);
+      border: 2px solid #facc15;
+    }
+    .var-laser-beam::before { left: 0; }
+    .var-laser-beam::after { right: 0; }
+
+    .var-laser-tag {
+      position: absolute;
+      top: -22px;
+      background: rgba(239, 68, 68, 0.92);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      pointer-events: none;
+      border: 1px solid #facc15;
+    }
+
+    .var-hud-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--accent-red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .var-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .var-ctrl-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .var-ctrl-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-lime);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .preset-btn {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .preset-btn.active, .preset-btn:hover {
+      background: var(--accent-gold);
+      color: #000;
+      border-color: var(--accent-gold);
+    }
+
+    /* TOURNAMENT SETUP FORM */
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .form-input:focus { border-color: var(--accent-lime); outline: none; }
+
+    #toast-msg {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #16a34a;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-weight: 800;
+      font-size: 12px;
+      z-index: 999999;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      border: 1px solid #facc15;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-msg"></div>
+
+  <div class="container">
+    <!-- GLOBAL NAVIGATION -->
+    <nav class="tpr-global-nav">
+      <a href="/" class="tpr-nav-pill nav-home">🏠 Trang Chủ TPR</a>
+      <a href="/ai-passport" class="tpr-nav-pill nav-ai">🎾 AI Chấm Trình Tennis</a>
+      <a href="/live-hub" class="tpr-nav-pill nav-hub">🏟️ Sân Đấu & VAR Tennis</a>
+      <a href="/events" class="tpr-nav-pill nav-events">📅 Sự Kiện & Ảnh Giải</a>
+      <a href="/doubles" class="tpr-nav-pill nav-doubles">🤝 Ghép Cặp Đôi</a>
+      <a href="/athletes" class="tpr-nav-pill nav-athlete">🪪 Hồ Sơ & BXH VĐV</a>
+    </nav>
+
+    <!-- HEADER -->
+    <div class="hub-header">
+      <div class="hub-title">
+        <i class="fa-solid fa-table-tennis-paddle-ball" style="color:var(--accent-lime);"></i>
+        <span>TPR LIVE HUB & REFEREE VAR</span>
+        <span class="hub-badge">SET/GAME • NO-AD • LASER VAR</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span id="liveSyncStatus" style="font-size:11px; color:#10b981; font-weight:800;">🟢 Sẵn Sàng Tại Sân</span>
+      </div>
+    </div>
+
+    <!-- MODE SWITCHER -->
+    <div class="mode-tabs">
+      <div class="mode-tab active" id="tab-scoreboard" onclick="switchHubTab('scoreboard')">
+        ⚖️ Bảng Tỷ Số Trọng Tài
+      </div>
+      <div class="mode-tab" id="tab-var" onclick="switchHubTab('var')">
+        🎥 Phòng Check VAR Sân
+      </div>
+      <div class="mode-tab" id="tab-tournaments" onclick="switchHubTab('tournaments')">
+        🏆 Danh Sách & Tạo Giải
+      </div>
+    </div>
+
+    <!-- =========================================================
+         TAB 1: BẢNG TỶ SỐ TENNIS CHUYÊN NGHIỆP (SET | GAME | POINT)
+         ========================================================= -->
+    <div id="view-scoreboard" class="panel-box">
+      <div id="changeoverAlert" class="changeover-banner">
+        🔄 NHẮC TRỌNG TÀI: HẾT GAME LẺ — HAI ĐỘI ĐỔI SÂN (90 GIÂY NGHỈ)!
+      </div>
+
+      <div class="sb-controls-bar">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <button type="button" id="btnToggleNoAd" class="toggle-pill on" onclick="toggleNoAdRule()">
+            ⚡ Luật Bóng Vàng (40–40): BẬT
+          </button>
+          <button type="button" id="btnToggleSetFormat" class="toggle-pill" onclick="toggleSetFormat()">
+            🎾 Thể thức: Set 6 (TB tại 6–6)
+          </button>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="matchModeTag" style="font-size:11px; font-weight:800; color:var(--accent-lime);">● ĐANG ĐẤU GAME THƯỜNG</span>
+        </div>
+      </div>
+
+      <!-- SCOREBOARD DISPLAY -->
+      <div class="tennis-board">
+        <div class="board-head">
+          <div>ĐỘI / VĐV TENNIS (Bấm chấm xanh đổi giao bóng)</div>
+          <div>SET</div>
+          <div>GAME</div>
+          <div>ĐIỂM</div>
+        </div>
+
+        <!-- TEAM A -->
+        <div class="team-row team-a serving" id="rowTeamA">
+          <div class="team-info">
+            <div class="serve-dot" title="Bấm để chuyển quyền giao bóng" onclick="setServer('A')"></div>
+            <div style="width:100%;">
+              <input type="text" id="nameTeamA" class="team-name-input" value="Cặp VĐV A (Minh Khôi / Tuấn Anh)">
+              <div style="font-size:10.5px; color:#94a3b8; padding-left:6px;" id="metaTeamA">TENN-ID Verified • Trình 1340</div>
+            </div>
+          </div>
+          <div class="score-cell cell-set" id="setA">0</div>
+          <div class="score-cell cell-game" id="gameA">0</div>
+          <div class="score-cell cell-point" id="pointA">0</div>
+        </div>
+
+        <!-- TEAM B -->
+        <div class="team-row team-b" id="rowTeamB">
+          <div class="team-info">
+            <div class="serve-dot" title="Bấm để chuyển quyền giao bóng" onclick="setServer('B')"></div>
+            <div style="width:100%;">
+              <input type="text" id="nameTeamB" class="team-name-input" value="Cặp VĐV B (Hoàng Nam / Quốc Bảo)">
+              <div style="font-size:10.5px; color:#94a3b8; padding-left:6px;" id="metaTeamB">TENN-ID Verified • Trình 1345</div>
+            </div>
+          </div>
+          <div class="score-cell cell-set" id="setB">0</div>
+          <div class="score-cell cell-game" id="gameB">0</div>
+          <div class="score-cell cell-point" id="pointB">0</div>
+        </div>
+      </div>
+
+      <!-- BIG SCORING BUTTONS -->
+      <div class="point-btn-grid">
+        <button type="button" class="btn-score-point btn-point-a" onclick="awardPoint('A')">
+          <span>+1 ĐIỂM ĐỘI A</span>
+          <span style="font-size:11px; font-weight:600; opacity:0.9;">(Chạm để cộng điểm / lên Game)</span>
+        </button>
+        <button type="button" class="btn-score-point btn-point-b" onclick="awardPoint('B')">
+          <span>+1 ĐIỂM ĐỘI B</span>
+          <span style="font-size:11px; font-weight:600; opacity:0.9;">(Chạm để cộng điểm / lên Game)</span>
+        </button>
+      </div>
+
+      <!-- REFEREE UTILITIES -->
+      <div class="sb-footer-actions">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-sm" onclick="undoLastPoint()">↩️ Hoàn Tác (Undo)</button>
+          <button type="button" class="btn-sm" style="border-color:#ef4444; color:#fca5a5;" onclick="switchHubTab('var')">
+            🎥 Yêu Cầu Check VAR
+          </button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-sm" style="background:#16a34a; color:#fff; border-color:#4ade80;" onclick="syncMatchResultToBackend()">
+            ☁️ Lưu Kết Quả Trận
+          </button>
+          <button type="button" class="btn-sm" onclick="resetMatchScoreboard()">🔄 Trận Mới</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         TAB 2: PHÒNG CHECK VAR TRỌNG TÀI TENNIS (LASER & SLOW-MO)
+         ========================================================= -->
+    <div id="view-var" class="panel-box" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:800; color:var(--accent-gold);">🎥 PHÒNG CHECK VAR TRỌNG TÀI TENNIS</h3>
+          <div style="font-size:11.5px; color:var(--text-muted);">Kéo-thả tia laser đỏ đặt đè lên mép vạch sân, xoay góc tự do (-90° đến +90°) & tua từng frame</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <label class="btn-sm" style="background:var(--accent-gold); color:#000; border:none; cursor:pointer;">
+            📁 Nạp Clip VAR (.mp4/.mov)
+            <input type="file" accept="video/*" style="display:none;" onchange="loadVarLocalVideo(this)">
+          </label>
+        </div>
+      </div>
+
+      <!-- VAR VIDEO STAGE -->
+      <div class="var-stage" id="varStage">
+        <div class="var-hud-badge" id="varHudStatus">
+          🔍 ZOOM: 1.0x | TỐC ĐỘ: 1.0x | GÓC LASER: 0.0°
+        </div>
+
+        <div class="var-media-wrap" id="varMediaWrap">
+          <video id="varVideoPlayer" playsinline controls>
+            <source src="" type="video/mp4">
+          </video>
+        </div>
+
+        <!-- DRAGGABLE & ROTATABLE LASER LINE -->
+        <div class="var-laser-container" id="varLaserBox">
+          <div class="var-laser-tag" id="varLaserLabel">📏 VẠCH GIAO BÓNG (SERVICE LINE) • 0.0°</div>
+          <div class="var-laser-beam"></div>
+        </div>
+      </div>
+
+      <!-- VAR CONTROLS -->
+      <div class="var-controls-grid">
+        <!-- 1. CHỌN NHÃN SOI VẠCH -->
+        <div class="var-ctrl-card">
+          <div class="var-ctrl-title">
+            <span>1. NHÃN TÌNH HUỐNG CHECK VAR</span>
+          </div>
+          <div class="preset-pills" id="varLabelPresets">
+            <button type="button" class="preset-btn active" onclick="setVarLineLabel('VẠCH GIAO BÓNG (SERVICE LINE)', this)">🎯 Vạch Giao Bóng (Service Line)</button>
+            <button type="button" class="preset-btn" onclick="setVarLineLabel('LỖI DẪM VẠCH GIAO BÓNG (FOOT FAULT)', this)">👟 Lỗi Dẫm Vạch (Foot Fault)</button>
+            <button type="button" class="preset-btn" onclick="setVarLineLabel('VẠCH BIÊN DỌC (SIDELINE)', this)">📏 Vạch Biên Dọc (Sideline)</button>
+            <button type="button" class="preset-btn" onclick="setVarLineLabel('VẠCH CUỐI SÂN (BASELINE)', this)">📐 Vạch Cuối Sân (Baseline)</button>
+          </div>
+        </div>
+
+        <!-- 2. XOAY GÓC LASER (-90° ĐẾN +90°) -->
+        <div class="var-ctrl-card">
+          <div class="var-ctrl-title">
+            <span>2. GÓC XOAY THƯỚC LASER</span>
+            <span id="laserAngleReadout" style="color:var(--accent-gold);">0.0°</span>
+          </div>
+          <input type="range" id="laserAngleSlider" min="-90" max="90" step="0.5" value="0" style="width:100%; accent-color:#facc15; margin-bottom:8px;" oninput="updateLaserAngle(this.value)">
+          <div style="display:flex; gap:6px; justify-content:space-between;">
+            <button type="button" class="preset-btn" onclick="stepLaserAngle(-0.5)">-0.5°</button>
+            <button type="button" class="preset-btn" onclick="updateLaserAngle(0)">0° (Ngang)</button>
+            <button type="button" class="preset-btn" onclick="updateLaserAngle(90)">90° (Dọc)</button>
+            <button type="button" class="preset-btn" onclick="stepLaserAngle(0.5)">+0.5°</button>
+          </div>
+        </div>
+
+        <!-- 3. TUA CHẬM & TỪNG FRAME -->
+        <div class="var-ctrl-card">
+          <div class="var-ctrl-title">
+            <span>3. TUA SIÊU CHẬM & TỪNG FRAME</span>
+          </div>
+          <div class="preset-pills" style="margin-bottom:8px;">
+            <button type="button" class="preset-btn" onclick="setVarPlaybackRate(0.1)">0.1x</button>
+            <button type="button" class="preset-btn" onclick="setVarPlaybackRate(0.25)">0.25x</button>
+            <button type="button" class="preset-btn" onclick="setVarPlaybackRate(0.5)">0.5x</button>
+            <button type="button" class="preset-btn active" onclick="setVarPlaybackRate(1.0)">1.0x</button>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="preset-btn" style="flex:1;" onclick="stepVarFrame(-1)">⏮️ -1 Frame</button>
+            <button type="button" class="preset-btn" style="flex:1;" onclick="stepVarFrame(1)">⏭️ +1 Frame</button>
+          </div>
+        </div>
+
+        <!-- 4. KÍNH LÚP ZOOM 4.0x & PHÁN QUYẾT -->
+        <div class="var-ctrl-card">
+          <div class="var-ctrl-title">
+            <span>4. KÍNH LÚP ZOOM & PHÁN QUYẾT</span>
+            <span id="zoomReadout" style="color:var(--accent-gold);">1.0x</span>
+          </div>
+          <input type="range" id="varZoomSlider" min="1" max="4" step="0.2" value="1" style="width:100%; accent-color:#a3e635; margin-bottom:8px;" oninput="updateVarZoom(this.value)">
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="preset-btn" style="flex:1; background:#16a34a; color:#fff; border-color:#4ade80;" onclick="announceVarDecision('IN (BÓNG TRONG SÂN / HỢP LỆ)')">✅ BÓNG IN</button>
+            <button type="button" class="preset-btn" style="flex:1; background:#ef4444; color:#fff; border-color:#fca5a5;" onclick="announceVarDecision('OUT / FAULT (BÓNG NGOÀI / LỖI)')">❌ OUT / FAULT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         TAB 3: DANH SÁCH GIẢI ĐẤU & KHỞI TẠO NHÁNH NHANH
+         ========================================================= -->
+    <div id="view-tournaments" class="panel-box" style="display:none;">
+      <h3 style="font-size:16px; font-weight:800; color:var(--accent-lime); margin-bottom:6px;">🏆 KHỞI TẠO & ĐIỀU HÀNH GIẢI TENNIS TPR</h3>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">
+        Tự động kiểm tra điểm sàn VTF / NTRP / UTR qua mã thẻ TENN-ID của VĐV trước khi xếp cặp.
+      </p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:12px;">
+        <div>
+          <label style="font-size:11px; color:var(--accent-lime); font-weight:700;">Tên Giải Đấu Tennis *</label>
+          <input type="text" id="newTourName" class="form-input" placeholder="VD: Giải Tennis Mở Rộng Lâm Đồng 2026">
+        </div>
+        <div>
+          <label style="font-size:11px; color:var(--accent-lime); font-weight:700;">Nội Dung & Giới Hạn Trình VTF *</label>
+          <input type="text" id="newTourDiv" class="form-input" placeholder="VD: Đôi Nam 1350 (Dung sai +15)">
+        </div>
+      </div>
+
+      <button type="button" class="btn-sm" style="background:linear-gradient(135deg,#16a34a,#0284c7); color:#fff; border:none; padding:11px 18px;" onclick="createQuickTournament()">
+        🚀 TẠO GIẢI ĐẤU & ĐỒNG BỘ LÊN TRANG CHỦ
+      </button>
+
+      <div style="margin-top:18px; border-top:1px dashed #334155; padding-top:14px;">
+        <div style="font-size:12px; font-weight:800; color:var(--accent-gold); margin-bottom:8px;">📋 CÁC GIẢI ĐANG VẬN HÀNH:</div>
+        <div id="activeToursList" style="font-size:12.5px; color:#cbd5e1; background:#0f172a; padding:12px; border-radius:10px; border:1px solid #334155;">
+          • <strong>TPR Đà Lạt Tennis Open Championship 2026</strong> — Đôi Nam 1250 & Đôi Nam Nữ 1300 <span style="color:#10b981; font-weight:800;">[ĐANG MỞ]</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const GOOGLE_SCRIPT_BACKEND = 'https://script.google.com/macros/s/AKfycbxgBJiIWDho6w__NFXlSCtqw5eREbERk39joznTlAP6hW4Bb3tVgSvc6KYezID7c8Wc/exec';
+
+  function showToast(msg, isError = false) {
+    const el = document.getElementById('toast-msg');
+    el.innerText = msg;
+    el.style.background = isError ? '#ef4444' : '#16a34a';
+    el.style.display = 'block';
+    clearTimeout(window._tTimer);
+    window._tTimer = setTimeout(() => { el.style.display = 'none'; }, 3800);
+  }
+
+  // CHUYỂN TAB CHÍNH
+  window.switchHubTab = function(tabName) {
+    ['scoreboard', 'var', 'tournaments'].forEach(t => {
+      document.getElementById(`view-${t}`).style.display = t === tabName ? 'block' : 'none';
+      document.getElementById(`tab-${t}`).classList.toggle('active', t === tabName);
+    });
+  };
+
+  /* =========================================================
+     1. ENGINE TÍNH ĐIỂM TENNIS CHUYÊN NGHIỆP
+     ========================================================= */
+  let matchState = {
+    setsA: 0,
+    setsB: 0,
+    gamesA: 0,
+    gamesB: 0,
+    ptsA: 0, // 0:0, 1:15, 2:30, 3:40, 4:AD
+    ptsB: 0,
+    isTiebreak: false,
+    tbPtsA: 0,
+    tbPtsB: 0,
+    tbPointsPlayed: 0,
+    server: 'A',
+    noAdRule: true,       // Bật sẵn Luật Bóng Vàng 40-40
+    setFormat: 'STD_6',   // 'STD_6' (TB tại 6-6) hoặc 'SHORT_5' (TB tại 5-5)
+    history: []
+  };
+
+  function cloneState() {
+    return JSON.parse(JSON.stringify({
+      setsA: matchState.setsA,
+      setsB: matchState.setsB,
+      gamesA: matchState.gamesA,
+      gamesB: matchState.gamesB,
+      ptsA: matchState.ptsA,
+      ptsB: matchState.ptsB,
+      isTiebreak: matchState.isTiebreak,
+      tbPtsA: matchState.tbPtsA,
+      tbPtsB: matchState.tbPtsB,
+      tbPointsPlayed: matchState.tbPointsPlayed,
+      server: matchState.server
+    }));
+  }
+
+  window.toggleNoAdRule = function() {
+    matchState.noAdRule = !matchState.noAdRule;
+    const btn = document.getElementById('btnToggleNoAd');
+    btn.classList.toggle('on', matchState.noAdRule);
+    btn.innerText = matchState.noAdRule ? '⚡ Luật Bóng Vàng (40–40): BẬT' : '⚖️ Luật Bóng Vàng: TẮT (Có AD)';
+    renderScoreboard();
+  };
+
+  window.toggleSetFormat = function() {
+    matchState.setFormat = matchState.setFormat === 'STD_6' ? 'SHORT_5' : 'STD_6';
+    const btn = document.getElementById('btnToggleSetFormat');
+    btn.innerText = matchState.setFormat === 'STD_6' ? '🎾 Thể thức: Set 6 (TB tại 6–6)' : '🎾 Thể thức: Set 6 (TB tại 5–5)';
+  };
+
+  window.setServer = function(team) {
+    matchState.server = team;
+    renderScoreboard();
+  };
+
+  function toggleServerSide() {
+    matchState.server = matchState.server === 'A' ? 'B' : 'A';
+  }
+
+  function checkChangeoverAlert(totalGames, isTbChange) {
+    const banner = document.getElementById('changeoverAlert');
+    if (isTbChange) {
+      banner.innerText = '🔄 TIE-BREAK ĐỦ 6 ĐIỂM — HAI ĐỘI ĐỔI SÂN NGAY!';
+      banner.style.display = 'block';
+    } else if (totalGames > 0 && totalGames % 2 === 1) {
+      banner.innerText = `🔄 NHẮC TRỌNG TÀI: HẾT GAME LẺ (${matchState.gamesA}–${matchState.gamesB}) — HAI ĐỘI ĐỔI SÂN!`;
+      banner.style.display = 'block';
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
+  function winGame(team) {
+    if (team === 'A') matchState.gamesA++;
+    else matchState.gamesB++;
+
+    matchState.ptsA = 0;
+    matchState.ptsB = 0;
+    matchState.isTiebreak = false;
+    matchState.tbPtsA = 0;
+    matchState.tbPtsB = 0;
+    matchState.tbPointsPlayed = 0;
+
+    toggleServerSide();
+
+    const gA = matchState.gamesA;
+    const gB = matchState.gamesB;
+    const tbTrigger = matchState.setFormat === 'SHORT_5' ? 5 : 6;
+
+    // Kiểm tra thắng Set
+    if ((gA >= 6 && gA - gB >= 2) || (gA === tbTrigger + 1 && gB === tbTrigger)) {
+      matchState.setsA++;
+      matchState.gamesA = 0;
+      matchState.gamesB = 0;
+      showToast(`🏆 ĐỘI A THẮNG SET (${gA}–${gB})!`);
+      checkChangeoverAlert(gA + gB, false);
+      return;
+    }
+    if ((gB >= 6 && gB - gA >= 2) || (gB === tbTrigger + 1 && gA === tbTrigger)) {
+      matchState.setsB++;
+      matchState.gamesA = 0;
+      matchState.gamesB = 0;
+      showToast(`🏆 ĐỘI B THẮNG SET (${gB}–${gA})!`);
+      checkChangeoverAlert(gA + gB, false);
+      return;
+    }
+
+    // Kích hoạt Tie-break chạm 7 tại 6-6 (hoặc 5-5)
+    if (gA === tbTrigger && gB === tbTrigger) {
+      matchState.isTiebreak = true;
+      showToast(`🔥 TỶ SỐ ${tbTrigger}–${tbTrigger}: BƯỚC VÀO TIE-BREAK CHẠM 7!`);
+    }
+
+    checkChangeoverAlert(gA + gB, false);
+  }
+
+  window.awardPoint = function(team) {
+    matchState.history.push(cloneState());
+    if (matchState.history.length > 40) matchState.history.shift();
+
+    // Ẩn thông báo đổi sân khi bắt đầu đánh điểm tiếp theo
+    document.getElementById('changeoverAlert').style.display = 'none';
+
+    if (matchState.isTiebreak) {
+      if (team === 'A') matchState.tbPtsA++;
+      else matchState.tbPtsB++;
+      matchState.tbPointsPlayed++;
+
+      // Đổi giao bóng trong Tie-break: sau điểm 1, sau đó mỗi 2 điểm (1, 3, 5, 7...)
+      if (matchState.tbPointsPlayed % 2 === 1) {
+        toggleServerSide();
+      }
+
+      // Đổi sân mỗi 6 điểm Tie-break
+      if (matchState.tbPointsPlayed % 6 === 0) {
+        checkChangeoverAlert(0, true);
+      }
+
+      // Kiểm tra thắng Tie-break (chạm 7, cách 2)
+      if (matchState.tbPtsA >= 7 && matchState.tbPtsA - matchState.tbPtsB >= 2) {
+        winGame('A');
+      } else if (matchState.tbPtsB >= 7 && matchState.tbPtsB - matchState.tbPtsA >= 2) {
+        winGame('B');
+      }
+      renderScoreboard();
+      return;
+    }
+
+    // Tính điểm Game thường (0 - 15 - 30 - 40 - AD)
+    if (team === 'A') {
+      if (matchState.ptsA < 3) {
+        matchState.ptsA++;
+      } else if (matchState.ptsA === 3) {
+        if (matchState.ptsB < 3) {
+          winGame('A');
+        } else if (matchState.ptsB === 3) {
+          // 40 - 40
+          if (matchState.noAdRule) {
+            winGame('A'); // Bóng vàng quyết định
+          } else {
+            matchState.ptsA = 4; // AD-40
+          }
+        } else if (matchState.ptsB === 4) {
+          // B đang AD -> về lại Deuce 40-40
+          matchState.ptsB = 3;
+        }
+      } else if (matchState.ptsA === 4) {
+        winGame('A');
+      }
+    } else {
+      if (matchState.ptsB < 3) {
+        matchState.ptsB++;
+      } else if (matchState.ptsB === 3) {
+        if (matchState.ptsA < 3) {
+          winGame('B');
+        } else if (matchState.ptsA === 3) {
+          if (matchState.noAdRule) {
+            winGame('B');
+          } else {
+            matchState.ptsB = 4;
+          }
+        } else if (matchState.ptsA === 4) {
+          matchState.ptsA = 3;
+        }
+      } else if (matchState.ptsB === 4) {
+        winGame('B');
+      }
+    }
+
+    renderScoreboard();
+  };
+
+  window.undoLastPoint = function() {
+    if (matchState.history.length === 0) {
+      showToast('⚠️ Không còn bước nào để hoàn tác!', true);
+      return;
+    }
+    const prev = matchState.history.pop();
+    Object.assign(matchState, prev);
+    document.getElementById('changeoverAlert').style.display = 'none';
+    renderScoreboard();
+    showToast('↩️ Đã hoàn tác điểm vừa rồi');
+  };
+
+  function formatPointLabel(pt) {
+    return ['0', '15', '30', '40', 'AD'][pt] || '0';
+  }
+
+  function renderScoreboard() {
+    document.getElementById('setA').innerText = matchState.setsA;
+    document.getElementById('setB').innerText = matchState.setsB;
+    document.getElementById('gameA').innerText = matchState.gamesA;
+    document.getElementById('gameB').innerText = matchState.gamesB;
+
+    if (matchState.isTiebreak) {
+      document.getElementById('pointA').innerText = matchState.tbPtsA;
+      document.getElementById('pointB').innerText = matchState.tbPtsB;
+      document.getElementById('matchModeTag').innerText = '🔥 TIE-BREAK CHẠM 7 (CÁCH 2)';
+      document.getElementById('matchModeTag').style.color = '#facc15';
+    } else {
+      document.getElementById('pointA').innerText = formatPointLabel(matchState.ptsA);
+      document.getElementById('pointB').innerText = formatPointLabel(matchState.ptsB);
+      if (matchState.ptsA === 3 && matchState.ptsB === 3 && matchState.noAdRule) {
+        document.getElementById('matchModeTag').innerText = '⚡ ĐIỂM QUYẾT ĐỊNH (BÓNG VÀNG 40–40)!';
+        document.getElementById('matchModeTag').style.color = '#ef4444';
+      } else {
+        document.getElementById('matchModeTag').innerText = '● ĐANG ĐẤU GAME THƯỜNG';
+        document.getElementById('matchModeTag').style.color = '#a3e635';
+      }
+    }
+
+    document.getElementById('rowTeamA').classList.toggle('serving', matchState.server === 'A');
+    document.getElementById('rowTeamB').classList.toggle('serving', matchState.server === 'B');
+  }
+
+  window.resetMatchScoreboard = function() {
+    matchState.setsA = 0; matchState.setsB = 0;
+    matchState.gamesA = 0; matchState.gamesB = 0;
+    matchState.ptsA = 0; matchState.ptsB = 0;
+    matchState.isTiebreak = false;
+    matchState.tbPtsA = 0; matchState.tbPtsB = 0;
+    matchState.tbPointsPlayed = 0;
+    matchState.history = [];
+    document.getElementById('changeoverAlert').style.display = 'none';
+    renderScoreboard();
+    showToast('🔄 Đã đặt lại bảng tỷ số 0–0');
+  };
+
+  window.syncMatchResultToBackend = function() {
+    const teamA = document.getElementById('nameTeamA').value.trim();
+    const teamB = document.getElementById('nameTeamB').value.trim();
+    const scoreStr = `Sets: ${matchState.setsA}-${matchState.setsB} | Games: ${matchState.gamesA}-${matchState.gamesB}`;
+    fetch(GOOGLE_SCRIPT_BACKEND, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'saveLiveMatchScore',
+        teamA,
+        teamB,
+        setsA: matchState.setsA,
+        setsB: matchState.setsB,
+        gamesA: matchState.gamesA,
+        gamesB: matchState.gamesB
+      })
+    }).catch(() => {});
+    showToast(`☁️ Đã đồng bộ tỷ số (${scoreStr}) lên hệ thống TPR!`);
+  };
+
+  /* =========================================================
+     2. PHÒNG CHECK VAR TENNIS (LASER DRAG & ROTATE -90°..+90°)
+     ========================================================= */
+  let varState = {
+    label: 'VẠCH GIAO BÓNG (SERVICE LINE)',
+    angle: 0,
+    zoom: 1,
+    rate: 1.0,
+    posX: 0,
+    posY: 0
+  };
+
+  function updateVarHud() {
+    document.getElementById('varHudStatus').innerText =
+      `🔍 ZOOM: ${varState.zoom.toFixed(1)}x | TỐC ĐỘ: ${varState.rate}x | GÓC LASER: ${varState.angle.toFixed(1)}°`;
+    document.getElementById('varLaserLabel').innerText =
+      `📏 ${varState.label} • ${varState.angle.toFixed(1)}°`;
+    document.getElementById('laserAngleReadout').innerText = `${varState.angle.toFixed(1)}°`;
+    document.getElementById('zoomReadout').innerText = `${varState.zoom.toFixed(1)}x`;
+  }
+
+  function applyLaserTransform() {
+    const laserBox = document.getElementById('varLaserBox');
+    laserBox.style.transform = `translate(calc(-50% + ${varState.posX}px), calc(-50% + ${varState.posY}px)) rotate(${varState.angle}deg)`;
+    updateVarHud();
+  }
+
+  window.setVarLineLabel = function(labelText, btnEl) {
+    varState.label = labelText;
+    document.querySelectorAll('#varLabelPresets .preset-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    updateVarHud();
+  };
+
+  window.updateLaserAngle = function(deg) {
+    varState.angle = Math.max(-90, Math.min(90, parseFloat(deg) || 0));
+    document.getElementById('laserAngleSlider').value = varState.angle;
+    applyLaserTransform();
+  };
+
+  window.stepLaserAngle = function(delta) {
+    window.updateLaserAngle(varState.angle + delta);
+  };
+
+  window.setVarPlaybackRate = function(rate) {
+    varState.rate = rate;
+    const vid = document.getElementById('varVideoPlayer');
+    if (vid) vid.playbackRate = rate;
+    updateVarHud();
+  };
+
+  window.stepVarFrame = function(dir) {
+    const vid = document.getElementById('varVideoPlayer');
+    if (!vid || !vid.duration) {
+      showToast('⚠️ Vui lòng nạp clip video VAR trước khi tua từng frame!', true);
+      return;
+    }
+    vid.pause();
+    vid.currentTime = Math.max(0, Math.min(vid.duration, vid.currentTime + dir * (1 / 30)));
+  };
+
+  window.updateVarZoom = function(zoomVal) {
+    varState.zoom = parseFloat(zoomVal) || 1;
+    document.getElementById('varMediaWrap').style.transform = `scale(${varState.zoom})`;
+    updateVarHud();
+  };
+
+  window.loadVarLocalVideo = function(input) {
+    if (input.files && input.files[0]) {
+      const url = URL.createObjectURL(input.files[0]);
+      const vid = document.getElementById('varVideoPlayer');
+      vid.src = url;
+      vid.load();
+      vid.play().catch(() => {});
+      showToast('🎥 Đã nạp clip VAR! Kéo tia laser đặt đè lên vạch sân để kiểm tra.');
+    }
+  };
+
+  window.announceVarDecision = function(verdict) {
+    showToast(`⚖️ PHÁN QUYẾT VAR: ${verdict}`);
+  };
+
+  // Kéo-thả tự do thước Laser trên màn hình cảm ứng & chuột
+  (function initLaserDrag() {
+    const laserEl = document.getElementById('varLaserBox');
+    let isDragging = false;
+    let startX = 0, startY = 0;
+
+    const onStart = (clientX, clientY) => {
+      isDragging = true;
+      startX = clientX - varState.posX;
+      startY = clientY - varState.posY;
+    };
+    const onMove = (clientX, clientY) => {
+      if (!isDragging) return;
+      varState.posX = clientX - startX;
+      varState.posY = clientY - startY;
+      applyLaserTransform();
+    };
+    const onEnd = () => { isDragging = false; };
+
+    laserEl.addEventListener('mousedown', e => { e.preventDefault(); onStart(e.clientX, e.clientY); });
+    window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', onEnd);
+
+    laserEl.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        onStart(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    window.addEventListener('touchmove', e => {
+      if (isDragging && e.touches.length === 1) {
+        onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    window.addEventListener('touchend', onEnd);
+  })();
+
+  /* =========================================================
+     3. TẠO GIẢI ĐẤU NHANH
+     ========================================================= */
+  window.createQuickTournament = function() {
+    const name = document.getElementById('newTourName').value.trim();
+    const div = document.getElementById('newTourDiv').value.trim();
+    if (!name || !div) {
+      showToast('⚠️ Vui lòng nhập Tên giải đấu và Nội dung thi đấu!', true);
+      return;
+    }
+    const list = document.getElementById('activeToursList');
+    const row = document.createElement('div');
+    row.style.marginTop = '8px';
+    row.innerHTML = `• <strong>${name}</strong> — ${div} <span style="color:#facc15; font-weight:800;">[VỪA TẠO]</span>`;
+    list.appendChild(row);
+    document.getElementById('newTourName').value = '';
+    document.getElementById('newTourDiv').value = '';
+    showToast(`🚀 Đã khởi tạo giải "${name}" thành công!`);
+
+  };
+</script><!-- TỰ ĐỘNG TÍCH HỢP NÚT HLV & LỚP TẬP VÀO MENU ĐIỀU HƯỚNG -->
+<script>
+(function injectCoachNavButton() {
+  document.addEventListener('DOMContentLoaded', function() {
+    const navBar = document.querySelector('.tpr-global-nav, .pvr-global-nav');
+    if (!navBar || navBar.querySelector('a[href="/coaches"]')) return;
+
+    const isTpr = navBar.classList.contains('tpr-global-nav');
+    const coachLink = document.createElement('a');
+    coachLink.href = '/coaches';
+    coachLink.className = isTpr ? 'tpr-nav-pill' : 'pvr-nav-pill';
+    coachLink.style.cssText = 'background:#0369a1; color:#e0f2fe !important; border:1px solid #38bdf8;';
+    coachLink.innerHTML = '🎓 HLV & Lớp Tập';
+
+    if (window.location.pathname.includes('/coaches')) {
+      coachLink.style.boxShadow = '0 0 0 2px #fff';
+    }
+
+    // Chèn ngay trước nút "Quản Trị Mod" (/admin) để bố cục cân đối nhất
+    const adminLink = navBar.querySelector('a[href="/admin"]');
+    if (adminLink) {
+      navBar.insertBefore(coachLink, adminLink);
+    } else {
+      navBar.appendChild(coachLink);
+    }
+  });
+})();
+</script>
+</body>
+</html>

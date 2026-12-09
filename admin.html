@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TPR Admin - Quản Trị Hệ Thống, Duyệt Đơn BTC & Thẩm Định Trình VĐV</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --card-bg: #1e293b;
+      --accent-lime: #a3e635;
+      --accent-green: #16a34a;
+      --accent-gold: #facc15;
+      --accent-red: #ef4444;
+      --accent-blue: #38bdf8;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-main);
+      color: #f8fafc;
+      line-height: 1.55;
+      padding: 16px;
+    }
+    a { text-decoration: none; }
+    .container { max-width: 1040px; margin: 0 auto; }
+
+    /* GLOBAL NAV */
+    .tpr-global-nav {
+      width: 100%;
+      margin: 0 auto 16px auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid #334155;
+      padding: 8px 12px;
+      border-radius: 30px;
+    }
+    .tpr-nav-pill {
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .tpr-nav-pill:hover { transform: translateY(-1px); filter: brightness(1.1); }
+    .nav-home { background: #0f172a; color: #a3e635 !important; border: 1px solid #a3e635; }
+    .nav-ai { background: #facc15; color: #000 !important; }
+    .nav-hub { background: linear-gradient(135deg, #16a34a, #0284c7); color: #fff !important; }
+    .nav-events { background: #1e1b4b; color: #c084fc !important; border: 1px solid #a855f7; }
+    .nav-doubles { background: #064e3b; color: #6ee7b7 !important; border: 1px solid #10b981; }
+    .nav-athlete { background: #1e293b; color: #facc15 !important; border: 1px solid #facc15; }
+    .nav-admin { background: #dc2626; color: #fff !important; border: 1px solid #fca5a5; }
+
+    /* LOGIN GATE */
+    .admin-gate {
+      max-width: 440px;
+      margin: 40px auto;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 2px solid var(--accent-gold);
+      border-radius: 20px;
+      padding: 30px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .gate-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: #0f172a;
+      border: 1px solid var(--accent-lime);
+      border-radius: 12px;
+      color: var(--accent-gold);
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 2px;
+      margin: 14px 0;
+      outline: none;
+    }
+
+    /* ADMIN HEADER */
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, #1e293b, #064e3b);
+      border: 1px solid var(--accent-gold);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* ADMIN TABS */
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .admin-tab {
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+    }
+    .admin-tab.active {
+      background: linear-gradient(135deg, #facc15, #eab308);
+      color: #000;
+      border-color: #fff;
+    }
+
+    .panel-card {
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid #334155; padding: 10px; text-align: left; }
+    th { background: #0f172a; color: var(--accent-lime); font-weight: 800; white-space: nowrap; }
+
+    .status-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .st-pending { background: rgba(250, 204, 21, 0.2); color: #facc15; border: 1px solid #facc15; }
+    .st-active { background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid #10b981; }
+
+    /* FORMS & BUTTONS */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .form-group { margin-bottom: 10px; }
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-lime);
+      margin-bottom: 4px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .form-input:focus { border-color: var(--accent-gold); outline: none; }
+
+    .btn-act {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-gold { background: #facc15; color: #000; }
+    .btn-red { background: #ef4444; color: #fff; }
+    .btn-dark { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; }
+
+    .issued-box {
+      display: none;
+      margin-top: 12px;
+      background: #0f172a;
+      border: 2px solid #10b981;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    #toast-msg {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #16a34a;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-weight: 800;
+      font-size: 12px;
+      z-index: 999999;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      border: 1px solid #facc15;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-msg"></div>
+
+  <div class="container">
+    <!-- GLOBAL NAV -->
+    <nav class="tpr-global-nav">
+      <a href="/" class="tpr-nav-pill nav-home">🏠 Trang Chủ TPR</a>
+      <a href="/ai-passport" class="tpr-nav-pill nav-ai">🎾 AI Chấm Trình Tennis</a>
+      <a href="/live-hub" class="tpr-nav-pill nav-hub">🏟️ Sân Đấu & VAR Tennis</a>
+      <a href="/events" class="tpr-nav-pill nav-events">📅 Sự Kiện & Ảnh Giải</a>
+      <a href="/doubles" class="tpr-nav-pill nav-doubles">🤝 Ghép Cặp Đôi</a>
+      <a href="/athletes" class="tpr-nav-pill nav-athlete">🪪 Hồ Sơ & BXH VĐV</a>
+      <a href="/admin" class="tpr-nav-pill nav-admin">🛡️ Quản Trị Mod</a>
+    </nav>
+
+    <!-- CỔNG ĐĂNG NHẬP MOD / ADMIN -->
+    <div id="adminLoginGate" class="admin-gate">
+      <i class="fa-solid fa-user-shield" style="font-size:38px; color:var(--accent-gold); margin-bottom:10px;"></i>
+      <h2 style="font-size:18px; color:#fff; margin-bottom:6px;">HỆ THỐNG QUẢN TRỊ MOD TVR TENNIS</h2>
+      <p style="font-size:12px; color:var(--text-muted);">
+        Nhập mật khẩu Quản trị viên để duyệt đơn VietQR, cấp mã tổ chức giải BTC và thẩm định điểm trình VĐV.
+      </p>
+      <input type="password" id="adminPassInput" class="gate-input" placeholder="••••••••••••" onkeypress="if(event.key==='Enter') loginAdmin()">
+      <button type="button" class="btn-act btn-gold" style="width:100%; justify-content:center; padding:12px;" onclick="loginAdmin()">
+        🔓 ĐĂNG NHẬP BẢNG QUẢN TRỊ
+      </button>
+    </div>
+
+    <!-- KHU VỰC QUẢN TRỊ CHÍNH -->
+    <div id="adminDashboard" style="display:none;">
+      <div class="admin-header">
+        <div>
+          <span style="background:#ef4444; color:#fff; font-size:10px; font-weight:800; padding:2px 8px; border-radius:8px;">ADMIN CONSOLE</span>
+          <h2 style="font-size:18px; color:#fff; margin-top:4px;">TRUNG TÂM ĐIỀU HÀNH & THẨM ĐỊNH TVR TENNIS</h2>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-act btn-dark" onclick="refreshAdminData()">🔄 Làm Mới Dữ Liệu</button>
+          <button type="button" class="btn-act btn-red" onclick="logoutAdmin()">🚪 Đăng Xuất</button>
+        </div>
+      </div>
+
+      <!-- ADMIN TABS -->
+      <div class="admin-tabs">
+        <div class="admin-tab active" id="atab-orders" onclick="switchAdminTab('orders')">
+          💳 Duyệt Đơn & Cấp Mã BTC
+        </div>
+        <div class="admin-tab" id="atab-athletes" onclick="switchAdminTab('athletes')">
+          🎾 Thẩm Định & Sửa Điểm VĐV
+        </div>
+        <div class="admin-tab" id="atab-partners" onclick="switchAdminTab('partners')">
+          🔑 Quản Lý Quota & Link Form
+        </div>
+      </div>
+
+      <!-- TAB 1: DUYỆT ĐƠN HÀNG & CẤP MÃ BTC -->
+      <div id="apanel-orders" class="panel-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <h3 style="font-size:15px; color:var(--accent-gold);">💳 ĐƠN HÀNG ĐĂNG KÝ GÓI GIẢI CHỜ ĐỐI SOÁT VIETQR</h3>
+            <div style="font-size:12px; color:var(--text-muted);">Kiểm tra nội dung chuyển khoản trên App Ngân hàng trước khi bấm Duyệt & Cấp Mã</div>
+          </div>
+        </div>
+
+        <div id="issuedOrderCredentials" class="issued-box"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã Đơn</th>
+                <th>Đơn Vị / CLB Tennis</th>
+                <th>SĐT / Zalo</th>
+                <th>Gói & Số Tiền</th>
+                <th>Nội Dung CK</th>
+                <th>Trạng Thái</th>
+                <th>Thao Tác Mod</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: THẨM ĐỊNH & ĐIỀU CHỈNH ĐIỂM TRÌNH VĐV -->
+      <div id="apanel-athletes" class="panel-card" style="display:none;">
+        <h3 style="font-size:15px; color:var(--accent-lime); margin-bottom:6px;">🎾 THẨM ĐỊNH & ĐIỀU CHỈNH ĐIỂM TRÌNH VĐV (MOD OVERRIDE)</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">
+          Tra cứu hồ sơ VĐV để nâng cấp lên <strong>👑 Tick Vàng</strong> hoặc điều chỉnh lại điểm <code>TPR / VTF</code> sau khi xem video thực tế.
+        </p>
+
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input type="text" id="modSearchAthInput" class="form-input" placeholder="Nhập mã TENN-ID, SĐT hoặc 12 số CCCD VĐV...">
+          <button type="button" class="btn-act btn-green" style="white-space:nowrap;" onclick="modLookupAthlete()">🔍 Tìm Hồ Sơ</button>
+        </div>
+
+        <div id="modAthleteEditor" style="background:#0f172a; border:1px solid #334155; border-radius:12px; padding:14px;">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Mã Thẻ TENN-ID *</label>
+              <input type="text" id="editTennId" class="form-input" placeholder="VD: TENN-8901-452">
+            </div>
+            <div class="form-group">
+              <label>Họ Tên VĐV *</label>
+              <input type="text" id="editFullName" class="form-input" placeholder="Nguyễn Minh Khôi">
+            </div>
+            <div class="form-group">
+              <label>Điểm TPR Mới (2.00 – 4.50) *</label>
+              <input type="number" id="editTprVal" class="form-input" step="0.05" value="3.10" oninput="syncEditVtfFromTpr()">
+            </div>
+            <div class="form-group">
+              <label>Quy Đổi Điểm VTF</label>
+              <input type="number" id="editVtfVal" class="form-input" value="792" readonly style="color:#38bdf8; font-weight:800;">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Cấp Độ Xác Thực (Trust Badge)</label>
+              <select id="editTrustBadge" class="form-input">
+                <option value="GOLD">👑 TICK VÀNG (Mod & Giải Đấu Xác Thực)</option>
+                <option value="BLUE">🔵 TICK XANH (AI Biomechanics Verified)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Lý Do Điều Chỉnh (Ghi log minh bạch)</label>
+              <input type="text" id="editAuditReason" class="form-input" placeholder="VD: Mod duyệt video đánh đơn thực tế / Vô địch giải CLB">
+            </div>
+          </div>
+
+          <button type="button" class="btn-act btn-gold" style="margin-top:6px;" onclick="saveModAthleteUpdate()">
+            💾 LƯU ĐIỂM TRÌNH & CẬP NHẬT KHÓA SÀN
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 3: QUẢN LÝ QUOTA BTC & CẤU HÌNH HỆ THỐNG -->
+      <div id="apanel-partners" class="panel-card" style="display:none;">
+        <h3 style="font-size:15px; color:var(--accent-gold); margin-bottom:10px;">🔑 TẠO MÃ TRUY CẬP BTC NHANH (CẤP THỦ CÔNG)</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Tên CLB / Ban Tổ Chức *</label>
+            <input type="text" id="manualOrgName" class="form-input" placeholder="VD: CLB Tennis Hoàng Thiên">
+          </div>
+          <div class="form-group">
+            <label>SĐT Liên Hệ *</label>
+            <input type="tel" id="manualOrgPhone" class="form-input" placeholder="090xxxxxxx">
+          </div>
+          <div class="form-group">
+            <label>Số Lượt Chấm AI Cấp</label>
+            <input type="number" id="manualAiQuota" class="form-input" value="100">
+          </div>
+        </div>
+        <button type="button" class="btn-act btn-green" onclick="createManualPartnerCode()">
+          ⚡ TẠO MÃ BTC NGAY
+        </button>
+
+        <div id="manualCreatedResult" class="issued-box"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const GOOGLE_SCRIPT_BACKEND = 'https://script.google.com/macros/s/AKfycbxgBJiIWDho6w__NFXlSCtqw5eREbERk39joznTlAP6hW4Bb3tVgSvc6KYezID7c8Wc/exec';
+  const ADMIN_MASTER_KEY = 'TVR_ADMIN_2026';
+
+  // Dữ liệu đơn hàng mẫu (sẽ tự động đồng bộ thêm từ Google Sheet khi có API)
+  let ORDERS_DATA = [
+    {
+      orderRef: 'ORD_918201',
+      orgName: 'CLB Tennis Trung Tâm Đà Lạt',
+      phone: '0908123456',
+      pkg: 'CLUB_MONTH',
+      amount: 699000,
+      aiQuota: 250,
+      memo: 'TPR CLUB_MONTH 123456',
+      status: 'PENDING_PAYMENT',
+      issuedCode: ''
+    },
+    {
+      orderRef: 'ORD_884120',
+      orgName: 'Hội Tennis Doanh Nhân Sài Gòn',
+      phone: '0913987654',
+      pkg: 'OPEN_PRO',
+      amount: 399000,
+      aiQuota: 100,
+      memo: 'TPR OPEN_PRO 987654',
+      status: 'APPROVED',
+      issuedCode: 'TPR_HOITEN_7654'
+    }
+  ];
+
+  function showToast(msg, isError = false) {
+    const el = document.getElementById('toast-msg');
+    el.innerText = msg;
+    el.style.background = isError ? '#ef4444' : '#16a34a';
+    el.style.display = 'block';
+    clearTimeout(window._tTimer);
+    window._tTimer = setTimeout(() => { el.style.display = 'none'; }, 3800);
+  }
+
+  // Kiểm tra phiên đăng nhập Admin
+  document.addEventListener('DOMContentLoaded', () => {
+    if (sessionStorage.getItem('tvr_admin_auth') === '1') {
+      unlockAdminConsole();
+    }
+  });
+
+  window.loginAdmin = function() {
+    const pwd = document.getElementById('adminPassInput').value.trim();
+    if (pwd === ADMIN_MASTER_KEY) {
+      sessionStorage.setItem('tvr_admin_auth', '1');
+      unlockAdminConsole();
+      showToast('🔓 Đăng nhập Quản trị viên thành công!');
+    } else {
+      showToast('❌ Sai mật khẩu Quản trị viên!', true);
+    }
+  };
+
+  window.logoutAdmin = function() {
+    sessionStorage.removeItem('tvr_admin_auth');
+    document.getElementById('adminDashboard').style.display = 'none';
+    document.getElementById('adminLoginGate').style.display = 'block';
+  };
+
+  function unlockAdminConsole() {
+    document.getElementById('adminLoginGate').style.display = 'none';
+    document.getElementById('adminDashboard').style.display = 'block';
+    renderOrdersTable();
+  }
+
+  window.switchAdminTab = function(tab) {
+    ['orders', 'athletes', 'partners'].forEach(t => {
+      document.getElementById(`apanel-${t}`).style.display = t === tab ? 'block' : 'none';
+      document.getElementById(`atab-${t}`).classList.toggle('active', t === tab);
+    });
+  };
+
+  window.refreshAdminData = function() {
+    renderOrdersTable();
+    showToast('🔄 Đã làm mới danh sách dữ liệu!');
+  };
+
+  /* TAB 1: DUYỆT ĐƠN HÀNG & CẤP MÃ BTC */
+  function renderOrdersTable() {
+    const tbody = document.getElementById('adminOrdersRows');
+    tbody.innerHTML = ORDERS_DATA.map((o, idx) => {
+      const isPending = o.status === 'PENDING_PAYMENT';
+      const statusHtml = isPending
+        ? `<span class="status-pill st-pending">⏳ Chờ đối soát</span>`
+        : `<span class="status-pill st-active">✅ Đã cấp: ${o.issuedCode}</span>`;
+
+      const actionHtml = isPending
+        ? `<button type="button" class="btn-act btn-green" onclick="approveOrderAndIssueCode(${idx})">✅ Duyệt & Cấp Mã</button>`
+        : `<span style="font-size:11px; color:#94a3b8;">Hoàn tất</span>`;
+
+      return `
+        <tr>
+          <td style="font-weight:800; color:#facc15;">${o.orderRef}</td>
+          <td style="font-weight:700; color:#fff;">${o.orgName}</td>
+          <td>${o.phone}</td>
+          <td>${o.pkg} <br><strong style="color:#10b981;">${o.amount.toLocaleString('vi-VN')}đ</strong> (${o.aiQuota} AI)</td>
+          <td><code>${o.memo}</code></td>
+          <td>${statusHtml}</td>
+          <td>${actionHtml}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  window.approveOrderAndIssueCode = function(idx) {
+    const ord = ORDERS_DATA[idx];
+    if (!ord) return;
+
+    const prefix = ord.orgName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6) || 'TENNIS';
+    const suffix = ord.phone.replace(/[^0-9]/g, '').slice(-4) || '2026';
+    const partnerCode = `TPR_${prefix}_${suffix}`;
+    const partnerPass = `Pass_${Math.floor(100000 + Math.random() * 900000)}`;
+
+    ord.status = 'APPROVED';
+    ord.issuedCode = partnerCode;
+
+    // Đồng bộ về Google Apps Script (nếu backend có nhánh approvePackageOrder)
+    fetch(GOOGLE_SCRIPT_BACKEND, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'approvePackageOrder',
+        orderRef: ord.orderRef,
+        partnerCode,
+        partnerPass,
+        orgName: ord.orgName,
+        phone: ord.phone,
+        packageCode: ord.pkg,
+        aiQuota: ord.aiQuota
+      })
+    }).catch(() => {});
+
+    const box = document.getElementById('issuedOrderCredentials');
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div style="color:#10b981; font-weight:800;">🎉 ĐÃ DUYỆT ĐƠN ${ord.orderRef} & KHỞI TẠO MÃ BTC:</div>
+      <div>• <strong>Đơn vị:</strong> ${ord.orgName} (${ord.phone})</div>
+      <div>• <strong>Access Code (AI Passport & Live Hub):</strong> <span style="color:#facc15; font-weight:800; user-select:all;">${partnerCode}</span></div>
+      <div>• <strong>Mật khẩu quản lý giải:</strong> <span style="color:#a3e635; font-weight:800; user-select:all;">${partnerPass}</span></div>
+      <div>• <strong>Hạn mức AI:</strong> ${ord.aiQuota} lượt</div>
+    `;
+
+    renderOrdersTable();
+    showToast(`✅ Đã duyệt đơn và cấp mã ${partnerCode}!`);
+  };
+
+  /* TAB 2: THẨM ĐỊNH & SỬA ĐIỂM VĐV */
+  window.syncEditVtfFromTpr = function() {
+    const tpr = parseFloat(document.getElementById('editTprVal').value) || 2.55;
+    const vtf = Math.round(550 + Math.max(0, tpr - 2.0) * 220);
+    document.getElementById('editVtfVal').value = vtf;
+  };
+
+  window.modLookupAthlete = async function() {
+    const q = document.getElementById('modSearchAthInput').value.trim();
+    if (!q) {
+      showToast('⚠️ Vui lòng nhập mã TENN-ID, SĐT hoặc CCCD!', true);
+      return;
+    }
+    try {
+      const res = await fetch(`${GOOGLE_SCRIPT_BACKEND}?action=getAthleteProfile&q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      if (data && data.success && data.exists) {
+        document.getElementById('editTennId').value = data.tennId || '';
+        document.getElementById('editFullName').value = data.registeredName || '';
+        document.getElementById('editTprVal').value = data.currentTpr || 2.55;
+        syncEditVtfFromTpr();
+        showToast(`✅ Đã tải hồ sơ ${data.registeredName}!`);
+      } else {
+        showToast('ℹ️ Không tìm thấy trên máy chủ, Mod có thể nhập trực tiếp để tạo/cập nhật.', true);
+      }
+    } catch (e) {
+      showToast('❌ Lỗi kết nối máy chủ!', true);
+    }
+  };
+
+  window.saveModAthleteUpdate = function() {
+    const tennId = document.getElementById('editTennId').value.trim().toUpperCase();
+    const fullName = document.getElementById('editFullName').value.trim();
+    const tpr = parseFloat(document.getElementById('editTprVal').value) || 2.55;
+    const vtf = parseInt(document.getElementById('editVtfVal').value) || 670;
+    const trust = document.getElementById('editTrustBadge').value;
+    const reason = document.getElementById('editAuditReason').value.trim() || 'Mod thẩm định trực tiếp';
+    const floorTpr = Math.max(2.0, +(tpr - 0.15).toFixed(2));
+
+    if (!tennId || !fullName) {
+      showToast('⚠️ Vui lòng nhập đầy đủ Mã TENN-ID và Họ Tên VĐV!', true);
+      return;
+    }
+
+    fetch(GOOGLE_SCRIPT_BACKEND, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'modOverrideAthleteRating',
+        tennId,
+        fullName,
+        tprRating: tpr,
+        floorTpr,
+        vtfPoint: vtf,
+        trustBadge: trust,
+        reason
+      })
+    }).catch(() => {});
+
+    showToast(`👑 Đã cập nhật ${fullName} (${tennId}): ${tpr.toFixed(2)} TPR / ${vtf} VTF (Sàn ${floorTpr})!`);
+  };
+
+  /* TAB 3: TẠO MÃ BTC THỦ CÔNG */
+  window.createManualPartnerCode = function() {
+    const name = document.getElementById('manualOrgName').value.trim();
+    const phone = document.getElementById('manualOrgPhone').value.trim();
+    const quota = parseInt(document.getElementById('manualAiQuota').value) || 100;
+
+    if (!name || phone.length < 9) {
+      showToast('⚠️ Vui lòng nhập Tên CLB và SĐT hợp lệ!', true);
+      return;
+    }
+
+    const prefix = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6) || 'TENNIS';
+    const suffix = phone.replace(/[^0-9]/g, '').slice(-4);
+    const code = `TPR_${prefix}_${suffix}`;
+    const pass = `Pass_${Math.floor(100000 + Math.random() * 900000)}`;
+
+    const box = document.getElementById('manualCreatedResult');
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div style="color:#10b981; font-weight:800;">⚡ ĐÃ KHỞI TẠO TÀI KHOẢN BTC MỚI:</div>
+      <div>• <strong>Access Code:</strong> <span style="color:#facc15; font-weight:800; user-select:all;">${code}</span></div>
+      <div>• <strong>Mật khẩu:</strong> <span style="color:#a3e635; font-weight:800; user-select:all;">${pass}</span></div>
+      <div>• <strong>Hạn mức AI:</strong> ${quota} lượt</div>
+    `;
+    showToast(`⚡ Đã cấp mã ${code}!`);
+  };
+</script><!-- TỰ ĐỘNG TÍCH HỢP NÚT HLV & LỚP TẬP VÀO MENU ĐIỀU HƯỚNG -->
+<script>
+(function injectCoachNavButton() {
+  document.addEventListener('DOMContentLoaded', function() {
+    const navBar = document.querySelector('.tpr-global-nav, .pvr-global-nav');
+    if (!navBar || navBar.querySelector('a[href="/coaches"]')) return;
+
+    const isTpr = navBar.classList.contains('tpr-global-nav');
+    const coachLink = document.createElement('a');
+    coachLink.href = '/coaches';
+    coachLink.className = isTpr ? 'tpr-nav-pill' : 'pvr-nav-pill';
+    coachLink.style.cssText = 'background:#0369a1; color:#e0f2fe !important; border:1px solid #38bdf8;';
+    coachLink.innerHTML = '🎓 HLV & Lớp Tập';
+
+    if (window.location.pathname.includes('/coaches')) {
+      coachLink.style.boxShadow = '0 0 0 2px #fff';
+    }
+
+    // Chèn ngay trước nút "Quản Trị Mod" (/admin) để bố cục cân đối nhất
+    const adminLink = navBar.querySelector('a[href="/admin"]');
+    if (adminLink) {
+      navBar.insertBefore(coachLink, adminLink);
+    } else {
+      navBar.appendChild(coachLink);
+    }
+  });
+})();
+</script>
+</body>
+</html>

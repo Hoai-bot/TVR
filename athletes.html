@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TPR Athletes - BXH VĐV, Biểu Đồ Biến Thiên Trình & Sổ Trận Giao Lưu</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --card-bg: #1e293b;
+      --accent-lime: #a3e635;
+      --accent-green: #16a34a;
+      --accent-gold: #facc15;
+      --accent-blue: #38bdf8;
+      --accent-red: #ef4444;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-main);
+      color: #f8fafc;
+      line-height: 1.55;
+      padding: 16px;
+    }
+    a { text-decoration: none; }
+    .container { max-width: 1020px; margin: 0 auto; }
+
+    /* GLOBAL NAV */
+    .tpr-global-nav {
+      width: 100%;
+      margin: 0 auto 16px auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid #334155;
+      padding: 8px 12px;
+      border-radius: 30px;
+    }
+    .tpr-nav-pill {
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .tpr-nav-pill:hover { transform: translateY(-1px); filter: brightness(1.1); }
+    .nav-home { background: #0f172a; color: #a3e635 !important; border: 1px solid #a3e635; }
+    .nav-ai { background: #facc15; color: #000 !important; }
+    .nav-hub { background: linear-gradient(135deg, #16a34a, #0284c7); color: #fff !important; }
+    .nav-events { background: #1e1b4b; color: #c084fc !important; border: 1px solid #a855f7; }
+    .nav-doubles { background: #064e3b; color: #6ee7b7 !important; border: 1px solid #10b981; }
+    .nav-athlete { background: #78350f; color: #fde047 !important; border: 1px solid #facc15; }
+    .nav-admin { background: #334155; color: #facc15 !important; border: 1px solid #64748b; }
+
+    /* HERO */
+    .ath-hero {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 55%, #064e3b 100%);
+      border: 2px solid var(--accent-gold);
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .ath-hero h1 { font-size: 23px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .ath-hero h1 span { color: var(--accent-gold); }
+    .ath-hero p { font-size: 13px; color: #cbd5e1; max-width: 720px; margin: 0 auto 14px auto; }
+
+    /* MODE SWITCHER */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .sub-tab-btn {
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 13px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .sub-tab-btn.active {
+      background: linear-gradient(135deg, #facc15, #eab308);
+      color: #000;
+      border-color: #fff;
+      box-shadow: 0 6px 18px rgba(250, 204, 21, 0.28);
+    }
+
+    /* STATS OVERVIEW */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .kpi-num { font-size: 22px; font-weight: 800; color: var(--accent-lime); }
+    .kpi-label { font-size: 11px; color: var(--text-muted); font-weight: 700; margin-top: 2px; }
+
+    /* TOOLBAR */
+    .toolbar-box {
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .search-group { display: flex; gap: 8px; flex: 1; min-width: 260px; }
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .form-input:focus { border-color: var(--accent-lime); outline: none; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #16a34a, #0284c7);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #facc15, #eab308);
+      color: #000;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 25px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 7px 12px;
+      border-radius: 20px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: var(--accent-gold); color: #000; border-color: var(--accent-gold); font-weight: 800; }
+
+    /* TABLE */
+    .table-card {
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      overflow-x: auto;
+      margin-bottom: 24px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      background: #0f172a;
+      color: var(--accent-lime);
+      font-weight: 800;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid #334155;
+      white-space: nowrap;
+    }
+    td { padding: 12px 14px; border-bottom: 1px solid #1e293b; vertical-align: middle; }
+    tbody tr { background: #1e293b; cursor: pointer; transition: background 0.15s; }
+    tbody tr:hover { background: #263449; }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 12px;
+      background: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+    }
+    .rank-1 { background: linear-gradient(135deg, #facc15, #ca8a04); color: #000; border: none; }
+    .rank-2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #000; border: none; }
+    .rank-3 { background: linear-gradient(135deg, #f97316, #b45309); color: #fff; border: none; }
+
+    .tenn-id-pill {
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      color: var(--accent-gold);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+    .trust-pill { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 10px; white-space: nowrap; }
+    .trust-gold { background: rgba(250, 204, 21, 0.2); color: #facc15; border: 1px solid #facc15; }
+    .trust-blue { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8; }
+
+    /* FRIENDLY MATCH LOG CARDS */
+    .friendly-panel {
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .match-log-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .match-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .match-status-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 10px;
+      display: inline-block;
+    }
+    .st-pending { background: rgba(250, 204, 21, 0.18); border: 1px solid #facc15; color: #facc15; }
+    .st-confirmed { background: rgba(16, 185, 129, 0.18); border: 1px solid #10b981; color: #6ee7b7; }
+
+    /* MODAL PROFILE & CHART */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(6px);
+      z-index: 99999;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+    }
+    .profile-modal {
+      background: linear-gradient(135deg, #064e3b, #0f172a);
+      border: 2px solid var(--accent-gold);
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    }
+    .stat-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .mini-stat {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .chart-box {
+      background: #0b1120;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 11.5px; font-weight: 700; color: var(--accent-lime); margin-bottom: 4px; }
+
+    #toast-msg {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #16a34a;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-weight: 800;
+      font-size: 12px;
+      z-index: 999999;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      border: 1px solid #facc15;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-msg"></div>
+
+  <div class="container">
+    <!-- GLOBAL NAV -->
+    <nav class="tpr-global-nav">
+      <a href="/" class="tpr-nav-pill nav-home">🏠 Trang Chủ TPR</a>
+      <a href="/ai-passport" class="tpr-nav-pill nav-ai">🎾 AI Chấm Trình Tennis</a>
+      <a href="/live-hub" class="tpr-nav-pill nav-hub">🏟️ Sân Đấu & VAR Tennis</a>
+      <a href="/events" class="tpr-nav-pill nav-events">📅 Sự Kiện & Ảnh Giải</a>
+      <a href="/doubles" class="tpr-nav-pill nav-doubles">🤝 Ghép Cặp & Kèo Sân</a>
+      <a href="/athletes" class="tpr-nav-pill nav-athlete">🪪 Hồ Sơ & BXH VĐV</a>
+      <a href="/admin" class="tpr-nav-pill nav-admin">🛡️ Quản Trị Mod</a>
+    </nav>
+
+    <!-- HERO -->
+    <div class="ath-hero">
+      <h1>🪪 BXH QUỐC GIA, <span>BIỂU ĐỒ TRÌNH & SỔ TRẬN GIAO LƯU</span></h1>
+      <p>
+        Theo dõi lộ trình tăng trưởng điểm <strong>TPR / VTF</strong> qua từng giai đoạn và ghi nhận tỷ số các trận đấu giao lưu (có xác nhận đối thủ) để tích lũy điểm phong độ.
+      </p>
+      <button type="button" class="btn-gold" onclick="openLogFriendlyModal()">
+        ✍️ GHI NHẬN TỶ SỐ TRẬN GIAO LƯU MỚI (+MINI-ELO)
+      </button>
+    </div>
+
+    <!-- 2 TABS: BXH & SỔ TRẬN GIAO LƯU -->
+    <div class="sub-tabs">
+      <button type="button" class="sub-tab-btn active" id="tabBtnLeaderboard" onclick="switchAthSubTab('leaderboard')">
+        🏆 Bảng Xếp Hạng & Biểu Đồ VĐV
+      </button>
+      <button type="button" class="sub-tab-btn" id="tabBtnFriendly" onclick="switchAthSubTab('friendly')">
+        🎾 Sổ Trận Giao Lưu & Xác Nhận (<span id="friendlyPendingBadge">1</span> chờ duyệt)
+      </button>
+    </div>
+
+    <!-- =========================================================
+         TAB 1: BẢNG XẾP HẠNG & TRA CỨU BIỂU ĐỒ VĐV
+         ========================================================= -->
+    <div id="viewLeaderboard">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-num" id="kpiTotalAthletes">1,248</div>
+          <div class="kpi-label">THẺ TENN-ID ĐÃ CẤP</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num" style="color:#facc15;">412</div>
+          <div class="kpi-label">👑 TICK VÀNG (ĐÃ ĐẤU GIẢI)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num" style="color:#38bdf8;">836</div>
+          <div class="kpi-label">🔵 TICK XANH (AI VERIFIED)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num" style="color:#10b981;">100%</div>
+          <div class="kpi-label">MÃ HÓA CCCD SHA-256</div>
+        </div>
+      </div>
+
+      <div class="toolbar-box">
+        <div class="search-group">
+          <input type="text" id="athSearchInput" class="form-input" placeholder="Nhập Tên VĐV, mã TENN-ID hoặc 12 số CCCD..." onkeypress="if(event.key==='Enter') searchAthleteDirect()">
+          <button type="button" class="btn-primary" onclick="searchAthleteDirect()">🔍 Tra Cứu</button>
+        </div>
+        <div class="filter-group">
+          <button type="button" class="filter-btn active" onclick="setAthFilter('ALL', this)">Tất Cả</button>
+          <button type="button" class="filter-btn" onclick="setAthFilter('Nam', this)">👨 Nam</button>
+          <button type="button" class="filter-btn" onclick="setAthFilter('Nữ', this)">👩 Nữ</button>
+          <button type="button" class="filter-btn" onclick="setAthFilter('GOLD', this)">👑 Tick Vàng</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:60px;">Hạng</th>
+              <th>Vận Động Viên & Mã TENN-ID</th>
+              <th>Trình TPR</th>
+              <th>Điểm VTF</th>
+              <th>NTRP / UTR</th>
+              <th>Khóa Sàn</th>
+              <th>Thành Tích</th>
+              <th>Biểu Đồ & Hồ Sơ</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         TAB 2: SỔ TAY TRẬN GIAO LƯU CÓ XÁC NHẬN CỦA ĐỐI THỦ
+         ========================================================= -->
+    <div id="viewFriendly" style="display:none;">
+      <div class="friendly-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <h3 style="font-size:16px; color:var(--accent-gold); font-weight:800;">🎾 NHẬT KÝ TRẬN ĐẤU GIAO LƯU (FRIENDLY MATCH LOG)</h3>
+            <div style="font-size:12px; color:var(--text-muted);">
+              Trận giao lưu sau khi được đối thủ xác nhận sẽ cộng/trừ <strong>Mini-Elo (20% hệ số giải, tối đa ±0.03 TPR)</strong> và cập nhật biểu đồ tiến bộ.
+            </div>
+          </div>
+          <button type="button" class="btn-primary" onclick="openLogFriendlyModal()">➕ Ghi Tỷ Số Mới</button>
+        </div>
+
+        <div class="match-log-grid" id="friendlyMatchesGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: HỒ SƠ CHI TIẾT & BIỂU ĐỒ BIẾN THIÊN ĐIỂM TRÌNH -->
+  <div class="modal-overlay" id="athDetailModal" onclick="this.style.display='none'">
+    <div class="profile-modal" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid #334155; padding-bottom:12px;">
+        <div>
+          <span class="tenn-id-pill" id="mdTennId">TENN-8901-452</span>
+          <h3 id="mdFullName" style="color:#fff; font-size:18px; margin-top:6px;">Nguyễn Minh Khôi</h3>
+          <div id="mdMetaSub" style="font-size:11.5px; color:#94a3b8;">Nam • CCCD: 0792****8901</div>
+        </div>
+        <button type="button" style="background:#ef4444; color:#fff; border:none; padding:5px 11px; border-radius:8px; font-weight:bold; cursor:pointer;" onclick="document.getElementById('athDetailModal').style.display='none'">✕</button>
+      </div>
+
+      <div class="stat-row-3">
+        <div class="mini-stat" style="border-color:#a3e635;">
+          <div style="font-size:10px; color:#94a3b8;">ĐIỂM TPR</div>
+          <div id="mdTpr" style="font-size:19px; font-weight:800; color:#a3e635;">3.45</div>
+        </div>
+        <div class="mini-stat" style="border-color:#38bdf8;">
+          <div style="font-size:10px; color:#94a3b8;">ĐIỂM VTF</div>
+          <div id="mdVtf" style="font-size:19px; font-weight:800; color:#38bdf8;">869</div>
+        </div>
+        <div class="mini-stat" style="border-color:#facc15;">
+          <div style="font-size:10px; color:#94a3b8;">KHÓA SÀN MIN</div>
+          <div id="mdFloor" style="font-size:19px; font-weight:800; color:#facc15;">3.30</div>
+        </div>
+      </div>
+
+      <!-- BIỂU ĐỒ LỊCH SỬ BIẾN THIÊN ĐIỂM TRÌNH -->
+      <div class="chart-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:11.5px; font-weight:800; color:var(--accent-gold);">📈 BIỂU ĐỒ BIẾN THIÊN ĐIỂM TRÌNH TPR & KHÓA SÀN</span>
+          <span id="mdDeltaBadge" style="font-size:10.5px; font-weight:800; color:#10b981;">+0.25 TPR (6 tháng)</span>
+        </div>
+        <div style="position:relative; height:190px; width:100%;">
+          <canvas id="ratingHistoryChart"></canvas>
+        </div>
+      </div>
+
+      <div style="background:#0f172a; border:1px dashed #334155; border-radius:10px; padding:10px 12px; font-size:12px; color:#cbd5e1; line-height:1.65; margin-bottom:14px;">
+        <div>• <strong>Quy đổi quốc tế:</strong> <span id="mdIntl" style="color:#facc15;">NTRP 4.5 • UTR 8.8</span></div>
+        <div>• <strong>Lịch sử giải & giao lưu:</strong> <span id="mdRecord" style="color:#10b981;">18 Thắng / 22 Trận (82%)</span></div>
+        <div>• <strong>Trạng thái bảo vệ:</strong> <span style="color:#a3e635;">✅ Sạch (Khóa sàn chống rửa điểm hoạt động)</span></div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <a href="/doubles" style="flex:1; background:linear-gradient(135deg,#16a34a,#0284c7); color:#fff; text-align:center; padding:11px; border-radius:10px; font-size:12.5px; font-weight:800;">
+          🤝 Tìm Đồng Đội / Cáp Kèo
+        </a>
+        <button type="button" style="background:#334155; color:#fff; border:none; padding:11px 16px; border-radius:10px; font-size:12.5px; font-weight:800; cursor:pointer;" onclick="document.getElementById('athDetailModal').style.display='none'">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: GHI NHẬN TỶ SỐ TRẬN GIAO LƯU MỚI -->
+  <div class="modal-overlay" id="logFriendlyModal">
+    <div class="profile-modal" style="background:#1e293b; max-width:500px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:10px; margin-bottom:12px;">
+        <h4 style="color:#fff; font-size:15px;">✍️ GHI NHẬN TỶ SỐ TRẬN GIAO LƯU</h4>
+        <button type="button" style="background:#ef4444; color:#fff; border:none; padding:4px 10px; border-radius:8px; font-weight:bold; cursor:pointer;" onclick="document.getElementById('logFriendlyModal').style.display='none'">✕</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>Thể thức thi đấu</label>
+          <select id="frFormat" class="form-input">
+            <option value="Đánh Đơn (Singles)">🔥 Đánh Đơn (Singles)</option>
+            <option value="Đánh Đôi (Doubles)" selected>🎾 Đánh Đôi (Doubles)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Cụm sân giao lưu *</label>
+          <input type="text" id="frCourt" class="form-input" placeholder="VD: Sân Hoàng Thiên Q.7">
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>Đội Thắng (Tên + TENN-ID) *</label>
+          <input type="text" id="frWinner" class="form-input" placeholder="Minh Khôi (TENN-8901-452)">
+        </div>
+        <div class="form-group">
+          <label>Đội Thua (Tên + TENN-ID) *</label>
+          <input type="text" id="frLoser" class="form-input" placeholder="Hoàng Nam (TENN-3312-9A1)">
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>Tỷ số trận đấu *</label>
+          <input type="text" id="frScore" class="form-input" placeholder="VD: 6 - 4 hoặc 6-3, 6-4">
+        </div>
+        <div class="form-group">
+          <label>SĐT Zalo đối thủ (Để gửi xác nhận) *</label>
+          <input type="tel" id="frOpponentPhone" class="form-input" placeholder="090xxxxxxx">
+        </div>
+      </div>
+
+      <div style="background:#0f172a; border:1px dashed #334155; border-radius:8px; padding:9px 11px; font-size:11px; color:#94a3b8; margin-bottom:12px;">
+        ℹ️ Sau khi lưu, trận đấu sẽ ở trạng thái <strong>Chờ đối thủ xác nhận</strong>. Khi đối thủ bấm xác nhận, Đội Thắng được cộng <strong>+0.02 TPR (+4 VTF)</strong> và Đội Thua trừ <strong>-0.02 TPR</strong> (không vượt qua khóa sàn).
+      </div>
+
+      <button type="button" class="btn-primary" style="width:100%; padding:12px;" onclick="submitFriendlyMatchLog()">
+        🚀 LƯU TRẬN GIAO LƯU & TẠO LINK XÁC NHẬN
+      </button>
+    </div>
+  </div>
+
+<script>
+  const GOOGLE_SCRIPT_BACKEND = 'https://script.google.com/macros/s/AKfycbxgBJiIWDho6w__NFXlSCtqw5eREbERk39joznTlAP6hW4Bb3tVgSvc6KYezID7c8Wc/exec';
+
+  let currentAthFilter = 'ALL';
+  let activeChartInstance = null;
+
+  // Dữ liệu VĐV kèm lịch sử biến thiên điểm trình theo mốc thời gian
+  let ATHLETES_LIST = [
+    {
+      tennId: 'TENN-9012-A11', name: 'Lê Hoàng Nam', gender: 'Nam', maskedCccd: '0792****9012',
+      tpr: 3.95, floor: 3.80, vtf: 979, ntrp: '5.5', utr: '11.2', matches: 34, wins: 30, trust: 'GOLD',
+      historyLabels: ['T7/2026', 'T8/2026', 'T9/2026', 'T10/2026', 'T11/2026', 'T12/2026'],
+      historyTpr: [3.65, 3.72, 3.78, 3.85, 3.90, 3.95]
+    },
+    {
+      tennId: 'TENN-4410-B82', name: 'Trần Minh Quân', gender: 'Nam', maskedCccd: '0010****4410',
+      tpr: 3.65, floor: 3.50, vtf: 913, ntrp: '5.0', utr: '9.8', matches: 28, wins: 22, trust: 'GOLD',
+      historyLabels: ['T7/2026', 'T8/2026', 'T9/2026', 'T10/2026', 'T11/2026', 'T12/2026'],
+      historyTpr: [3.40, 3.45, 3.52, 3.58, 3.60, 3.65]
+    },
+    {
+      tennId: 'TENN-8901-452', name: 'Nguyễn Minh Khôi', gender: 'Nam', maskedCccd: '0792****8901',
+      tpr: 3.35, floor: 3.20, vtf: 847, ntrp: '4.5', utr: '8.3', matches: 18, wins: 14, trust: 'GOLD',
+      historyLabels: ['AI Init', 'T8/2026', 'T9/2026', 'T10/2026', 'Giao lưu', 'Hiện tại'],
+      historyTpr: [3.05, 3.12, 3.18, 3.25, 3.30, 3.35]
+    },
+    {
+      tennId: 'TENN-2109-F04', name: 'Vũ Thị Mai Anh', gender: 'Nữ', maskedCccd: '0311****2109',
+      tpr: 3.15, floor: 3.00, vtf: 803, ntrp: '4.0', utr: '7.4', matches: 15, wins: 12, trust: 'GOLD',
+      historyLabels: ['AI Init', 'T8/2026', 'T9/2026', 'T10/2026', 'T11/2026', 'Hiện tại'],
+      historyTpr: [2.85, 2.92, 2.98, 3.05, 3.10, 3.15]
+    },
+    {
+      tennId: 'TENN-3312-9A1', name: 'Trần Hoàng Nam', gender: 'Nam', maskedCccd: '0790****3312',
+      tpr: 2.85, floor: 2.70, vtf: 737, ntrp: '3.5', utr: '6.0', matches: 9, wins: 6, trust: 'BLUE',
+      historyLabels: ['Sàn Nam', 'AI Video', 'T10/2026', 'Giao lưu', 'Hiện tại'],
+      historyTpr: [2.55, 2.70, 2.76, 2.81, 2.85]
+    },
+    {
+      tennId: 'TENN-7745-B04', name: 'Lê Thanh Thảo', gender: 'Nữ', maskedCccd: '0793****7745',
+      tpr: 2.45, floor: 2.30, vtf: 649, ntrp: '3.0', utr: '4.1', matches: 4, wins: 2, trust: 'BLUE',
+      historyLabels: ['Sàn Nữ', 'AI Video', 'T11/2026', 'Hiện tại'],
+      historyTpr: [2.10, 2.30, 2.38, 2.45]
+    }
+  ];
+
+  // Dữ liệu Sổ trận giao lưu
+  let FRIENDLY_MATCHES = [
+    {
+      id: 'FR_101',
+      date: 'Hôm nay • 20:15',
+      court: 'Cụm Sân Hoàng Thiên Q.7',
+      format: '🎾 Đánh Đôi (Doubles)',
+      winner: 'Nguyễn Minh Khôi (TENN-8901-452)',
+      winnerId: 'TENN-8901-452',
+      loser: 'Trần Hoàng Nam (TENN-3312-9A1)',
+      loserId: 'TENN-3312-9A1',
+      score: '6 - 4',
+      eloDelta: 0.02,
+      opponentPhone: '0913444555',
+      status: 'PENDING'
+    },
+    {
+      id: 'FR_100',
+      date: '07/12/2026 • 18:30',
+      court: 'Sân Tennis Trung Tâm Đà Lạt',
+      format: '🔥 Đánh Đơn (Singles)',
+      winner: 'Lê Hoàng Nam (TENN-9012-A11)',
+      winnerId: 'TENN-9012-A11',
+      loser: 'Trần Minh Quân (TENN-4410-B82)',
+      loserId: 'TENN-4410-B82',
+      score: '6 - 3, 6 - 4',
+      eloDelta: 0.02,
+      opponentPhone: '0908111222',
+      status: 'CONFIRMED'
+    }
+  ];
+
+  function showToast(msg, isError = false) {
+    const el = document.getElementById('toast-msg');
+    el.innerText = msg;
+    el.style.background = isError ? '#ef4444' : '#16a34a';
+    el.style.display = 'block';
+    clearTimeout(window._tTimer);
+    window._tTimer = setTimeout(() => { el.style.display = 'none'; }, 3800);
+  }
+
+  async function hashCitizenIdSHA256(cccd) {
+    const salted = `TPR_VN_2026_${cccd.trim()}`;
+    const buffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salted));
+    return Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  window.switchAthSubTab = function(tab) {
+    const isLb = tab === 'leaderboard';
+    document.getElementById('viewLeaderboard').style.display = isLb ? 'block' : 'none';
+    document.getElementById('viewFriendly').style.display = isLb ? 'none' : 'block';
+    document.getElementById('tabBtnLeaderboard').classList.toggle('active', isLb);
+    document.getElementById('tabBtnFriendly').classList.toggle('active', !isLb);
+    if (!isLb) renderFriendlyMatches();
+  };
+
+  window.setAthFilter = function(filterType, btnEl) {
+    currentAthFilter = filterType;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    renderLeaderboard();
+  };
+
+  function renderLeaderboard() {
+    const kw = (document.getElementById('athSearchInput').value || '').trim().toLowerCase();
+    const tbody = document.getElementById('leaderboardRows');
+
+    const sorted = [...ATHLETES_LIST].sort((a, b) => b.tpr - a.tpr);
+    const filtered = sorted.filter(a => {
+      const matchGenderOrTrust =
+        currentAthFilter === 'ALL' ||
+        (currentAthFilter === 'GOLD' && a.trust === 'GOLD') ||
+        a.gender === currentAthFilter;
+      const matchKw = !kw || a.name.toLowerCase().includes(kw) || a.tennId.toLowerCase().includes(kw);
+      return matchGenderOrTrust && matchKw;
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:#94a3b8;">Không tìm thấy vận động viên phù hợp trên bảng xếp hạng.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((a, idx) => {
+      const rankNum = idx + 1;
+      const rankCls = rankNum === 1 ? 'rank-1' : (rankNum === 2 ? 'rank-2' : (rankNum === 3 ? 'rank-3' : ''));
+      const winRate = a.matches > 0 ? Math.round((a.wins / a.matches) * 100) : 0;
+      const trustHtml = a.trust === 'GOLD'
+        ? `<span class="trust-pill trust-gold">👑 Tick Vàng</span>`
+        : `<span class="trust-pill trust-blue">🔵 AI Verified</span>`;
+
+      return `
+        <tr onclick="openAthleteModal('${a.tennId}')">
+          <td><span class="rank-badge ${rankCls}">${rankNum}</span></td>
+          <td>
+            <div style="font-weight:800; color:#fff;">${a.name} <span style="font-size:10.5px; color:#94a3b8;">(${a.gender})</span></div>
+            <span class="tenn-id-pill">${a.tennId}</span>
+          </td>
+          <td style="font-weight:800; color:#a3e635; font-size:14px;">${a.tpr.toFixed(2)}</td>
+          <td style="font-weight:800; color:#38bdf8;">${a.vtf}</td>
+          <td style="color:#cbd5e1;">NTRP ${a.ntrp} • UTR ${a.utr}</td>
+          <td style="color:#facc15; font-weight:700;">${a.floor.toFixed(2)} TPR</td>
+          <td>${a.wins}W / ${a.matches} (${winRate}%)</td>
+          <td>${trustHtml} <span style="font-size:11px; color:#a3e635; margin-left:4px;">📈</span></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  /* =========================================================
+     BIỂU ĐỒ LỊCH SỬ BIẾN THIÊN ĐIỂM TRÌNH (CHART.JS)
+     ========================================================= */
+  window.openAthleteModal = function(tennId) {
+    const ath = ATHLETES_LIST.find(x => x.tennId === tennId);
+    if (!ath) return;
+
+    document.getElementById('mdTennId').innerText = ath.tennId;
+    document.getElementById('mdFullName').innerText = ath.name;
+    document.getElementById('mdMetaSub').innerText = `${ath.gender} • CCCD: ${ath.maskedCccd || 'Đã mã hóa SHA-256'}`;
+    document.getElementById('mdTpr').innerText = ath.tpr.toFixed(2);
+    document.getElementById('mdVtf').innerText = ath.vtf;
+    document.getElementById('mdFloor').innerText = ath.floor.toFixed(2);
+    document.getElementById('mdIntl').innerText = `NTRP ${ath.ntrp} • UTR ${ath.utr}`;
+    const winRate = ath.matches > 0 ? Math.round((ath.wins / ath.matches) * 100) : 0;
+    document.getElementById('mdRecord').innerText = `${ath.wins} Thắng / ${ath.matches} Trận (${winRate}%)`;
+
+    const labels = ath.historyLabels || ['Khởi điểm', 'Hiện tại'];
+    const tprSeries = ath.historyTpr || [ath.floor, ath.tpr];
+    const floorSeries = tprSeries.map(v => +(Math.max(2.0, v - 0.15)).toFixed(2));
+    const delta = +(tprSeries[tprSeries.length - 1] - tprSeries[0]).toFixed(2);
+
+    const deltaEl = document.getElementById('mdDeltaBadge');
+    deltaEl.innerText = `${delta >= 0 ? '+' : ''}${delta.toFixed(2)} TPR từ lúc khởi tạo`;
+    deltaEl.style.color = delta >= 0 ? '#10b981' : '#ef4444';
+
+    document.getElementById('athDetailModal').style.display = 'flex';
+
+    // Vẽ biểu đồ biến thiên điểm trình
+    const ctx = document.getElementById('ratingHistoryChart').getContext('2d');
+    if (activeChartInstance) {
+      activeChartInstance.destroy();
+    }
+
+    if (typeof Chart !== 'undefined') {
+      activeChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Điểm TPR Thực Tế',
+              data: tprSeries,
+              borderColor: '#a3e635',
+              backgroundColor: 'rgba(163, 230, 53, 0.18)',
+              borderWidth: 3,
+              pointBackgroundColor: '#facc15',
+              pointRadius: 4,
+              tension: 0.3,
+              fill: true
+            },
+            {
+              label: 'Khóa Sàn Chống Rửa Điểm',
+              data: floorSeries,
+              borderColor: '#facc15',
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              tension: 0.3,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: '#cbd5e1', font: { size: 11, family: 'Plus Jakarta Sans' } }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#94a3b8', font: { size: 10 } },
+              grid: { color: 'rgba(51, 65, 85, 0.4)' }
+            },
+            y: {
+              ticks: { color: '#a3e635', font: { size: 10 } },
+              grid: { color: 'rgba(51, 65, 85, 0.4)' }
+            }
+          }
+        }
+      });
+    }
+  };
+
+  /* =========================================================
+     SỔ TRẬN GIAO LƯU CÓ XÁC NHẬN CỦA ĐỐI THỦ
+     ========================================================= */
+  function renderFriendlyMatches() {
+    const pendingCount = FRIENDLY_MATCHES.filter(m => m.status === 'PENDING').length;
+    document.getElementById('friendlyPendingBadge').innerText = pendingCount;
+
+    const grid = document.getElementById('friendlyMatchesGrid');
+    grid.innerHTML = FRIENDLY_MATCHES.map(m => {
+      const isPending = m.status === 'PENDING';
+      const statusTag = isPending
+        ? `<span class="match-status-tag st-pending">⏳ Chờ đối thủ xác nhận</span>`
+        : `<span class="match-status-tag st-confirmed">✅ Đã xác nhận (+${m.eloDelta.toFixed(2)} TPR)</span>`;
+
+      const actionBtn = isPending
+        ? `<div style="display:flex; gap:6px; margin-top:10px;">
+             <button type="button" class="btn-primary" style="flex:1; padding:8px;" onclick="confirmFriendlyMatch('${m.id}')">
+               ✅ Đối Thủ Bấm Xác Nhận
+             </button>
+             <a href="https://zalo.me/${m.opponentPhone}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="background:#334155; padding:8px 12px;">
+               💬 Gửi Zalo
+             </a>
+           </div>`
+        : `<div style="margin-top:10px; font-size:11px; color:#10b981; font-weight:700;">
+             📈 Đã đồng bộ Mini-Elo vào hồ sơ & biểu đồ của 2 bên
+           </div>`;
+
+      return `
+        <div class="match-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px;">
+              <span style="font-size:11px; color:#94a3b8; font-weight:700;">${m.date} • ${m.format}</span>
+              ${statusTag}
+            </div>
+            <div style="font-size:12px; color:#facc15; font-weight:700; margin-bottom:8px;">📍 ${m.court}</div>
+            <div style="background:#1e293b; border-radius:10px; padding:10px; font-size:12.5px; line-height:1.7;">
+              <div>🏆 <strong style="color:#a3e635;">Thắng:</strong> ${m.winner}</div>
+              <div>🥈 <strong style="color:#cbd5e1;">Thua:</strong> ${m.loser}</div>
+              <div style="margin-top:4px; border-top:1px dashed #334155; padding-top:4px; font-weight:800; color:#38bdf8;">
+                Tỷ số: ${m.score}
+              </div>
+            </div>
+          </div>
+          ${actionBtn}
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.openLogFriendlyModal = function() {
+    document.getElementById('logFriendlyModal').style.display = 'flex';
+  };
+
+  window.submitFriendlyMatchLog = function() {
+    const format = document.getElementById('frFormat').value;
+    const court = document.getElementById('frCourt').value.trim();
+    const winner = document.getElementById('frWinner').value.trim();
+    const loser = document.getElementById('frLoser').value.trim();
+    const score = document.getElementById('frScore').value.trim();
+    const phone = document.getElementById('frOpponentPhone').value.trim();
+
+    if (!court || !winner || !loser || !score || phone.length < 9) {
+      showToast('⚠️ Vui lòng điền đầy đủ thông tin trận đấu và SĐT Zalo đối thủ!', true);
+      return;
+    }
+
+    const winIdMatch = winner.match(/TENN-[A-Z0-9-]+/i);
+    const loseIdMatch = loser.match(/TENN-[A-Z0-9-]+/i);
+
+    const newMatch = {
+      id: `FR_${Date.now().toString().slice(-5)}`,
+      date: 'Vừa xong',
+      court,
+      format,
+      winner,
+      winnerId: winIdMatch ? winIdMatch[0].toUpperCase() : '',
+      loser,
+      loserId: loseIdMatch ? loseIdMatch[0].toUpperCase() : '',
+      score,
+      eloDelta: 0.02,
+      opponentPhone: phone,
+      status: 'PENDING'
+    };
+
+    FRIENDLY_MATCHES.unshift(newMatch);
+
+    // Gửi lên Google Apps Script Backend
+    fetch(GOOGLE_SCRIPT_BACKEND, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'logFriendlyMatch',
+        ...newMatch
+      })
+    }).catch(() => {});
+
+    document.getElementById('logFriendlyModal').style.display = 'none';
+    switchAthSubTab('friendly');
+    showToast('✍️ Đã lưu trận giao lưu! Hãy gửi link Zalo cho đối thủ xác nhận.');
+  };
+
+  window.confirmFriendlyMatch = function(matchId) {
+    const m = FRIENDLY_MATCHES.find(x => x.id === matchId);
+    if (!m || m.status === 'CONFIRMED') return;
+
+    m.status = 'CONFIRMED';
+
+    // Cập nhật trực tiếp điểm & biểu đồ cho VĐV thắng và thua trên giao diện
+    if (m.winnerId) {
+      const wAth = ATHLETES_LIST.find(a => a.tennId === m.winnerId);
+      if (wAth) {
+        wAth.tpr = +(wAth.tpr + m.eloDelta).toFixed(2);
+        wAth.vtf = Math.round(550 + Math.max(0, wAth.tpr - 2.0) * 220);
+        wAth.floor = Math.max(wAth.floor, +(wAth.tpr - 0.15).toFixed(2));
+        wAth.matches += 1;
+        wAth.wins += 1;
+        wAth.historyLabels.push('Giao lưu');
+        wAth.historyTpr.push(wAth.tpr);
+      }
+    }
+
+    if (m.loserId) {
+      const lAth = ATHLETES_LIST.find(a => a.tennId === m.loserId);
+      if (lAth) {
+        // Không trừ thấp hơn khóa sàn chống rửa điểm
+        lAth.tpr = Math.max(lAth.floor, +(lAth.tpr - m.eloDelta).toFixed(2));
+        lAth.vtf = Math.round(550 + Math.max(0, lAth.tpr - 2.0) * 220);
+        lAth.matches += 1;
+        lAth.historyLabels.push('Giao lưu');
+        lAth.historyTpr.push(lAth.tpr);
+      }
+    }
+
+    // Đồng bộ xác nhận lên Google Apps Script
+    fetch(GOOGLE_SCRIPT_BACKEND, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'confirmFriendlyMatch',
+        matchId: m.id,
+        winnerId: m.winnerId,
+        loserId: m.loserId,
+        eloDelta: m.eloDelta
+      })
+    }).catch(() => {});
+
+    renderLeaderboard();
+    renderFriendlyMatches();
+    showToast('✅ Đối thủ đã xác nhận! Điểm Mini-Elo và biểu đồ trình đã được cập nhật.');
+  };
+
+  window.searchAthleteDirect = async function() {
+    const raw = document.getElementById('athSearchInput').value.trim();
+    if (!raw) {
+      renderLeaderboard();
+      return;
+    }
+
+    const is12Cccd = /^\d{12}$/.test(raw);
+    if (!is12Cccd) renderLeaderboard();
+
+    try {
+      let queryParam = `q=${encodeURIComponent(raw)}`;
+      if (is12Cccd) {
+        const hash = await hashCitizenIdSHA256(raw);
+        queryParam = `cccdHash=${encodeURIComponent(hash)}`;
+      }
+
+      const res = await fetch(`${GOOGLE_SCRIPT_BACKEND}?action=getAthleteProfile&${queryParam}`);
+      const data = await res.json();
+
+      if (data && data.success && data.exists) {
+        const curTpr = parseFloat(data.currentTpr) || 2.55;
+        const foundObj = {
+          tennId: data.tennId,
+          name: data.registeredName,
+          gender: data.gender || 'Nam',
+          maskedCccd: data.maskedCccd || 'Đã mã hóa',
+          tpr: curTpr,
+          floor: parseFloat(data.floorTpr) || Math.max(2.0, +(curTpr - 0.15).toFixed(2)),
+          vtf: parseInt(data.vtfPoint) || 670,
+          ntrp: data.ntrp || '3.5',
+          utr: data.utr || '5.0',
+          matches: parseInt(data.matchesPlayed) || 0,
+          wins: parseInt(data.wins) || 0,
+          trust: (parseInt(data.matchesPlayed) >= 5) ? 'GOLD' : 'BLUE',
+          historyLabels: ['Khởi tạo', 'Hiện tại'],
+          historyTpr: [Math.max(2.0, +(curTpr - 0.10).toFixed(2)), curTpr]
+        };
+
+        if (!ATHLETES_LIST.some(x => x.tennId === foundObj.tennId)) {
+          ATHLETES_LIST.unshift(foundObj);
+        }
+        renderLeaderboard();
+        openAthleteModal(foundObj.tennId);
+      } else if (is12Cccd) {
+        showToast('ℹ️ Chưa tìm thấy hồ sơ TENN-ID khớp với số CCCD này.', true);
+      }
+    } catch (e) {}
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderLeaderboard();
+    renderFriendlyMatches();
+  });
+</script><!-- TỰ ĐỘNG TÍCH HỢP NÚT HLV & LỚP TẬP VÀO MENU ĐIỀU HƯỚNG -->
+<script>
+(function injectCoachNavButton() {
+  document.addEventListener('DOMContentLoaded', function() {
+    const navBar = document.querySelector('.tpr-global-nav, .pvr-global-nav');
+    if (!navBar || navBar.querySelector('a[href="/coaches"]')) return;
+
+    const isTpr = navBar.classList.contains('tpr-global-nav');
+    const coachLink = document.createElement('a');
+    coachLink.href = '/coaches';
+    coachLink.className = isTpr ? 'tpr-nav-pill' : 'pvr-nav-pill';
+    coachLink.style.cssText = 'background:#0369a1; color:#e0f2fe !important; border:1px solid #38bdf8;';
+    coachLink.innerHTML = '🎓 HLV & Lớp Tập';
+
+    if (window.location.pathname.includes('/coaches')) {
+      coachLink.style.boxShadow = '0 0 0 2px #fff';
+    }
+
+    // Chèn ngay trước nút "Quản Trị Mod" (/admin) để bố cục cân đối nhất
+    const adminLink = navBar.querySelector('a[href="/admin"]');
+    if (adminLink) {
+      navBar.insertBefore(coachLink, adminLink);
+    } else {
+      navBar.appendChild(coachLink);
+    }
+  });
+})();
+</script>
+</body>
+</html>

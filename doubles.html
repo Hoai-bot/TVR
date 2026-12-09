@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TPR Doubles & Social Hit - Ghép Cặp Đánh Giải & Cáp Kèo Giao Lưu Linh Hoạt</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --card-bg: #1e293b;
+      --accent-lime: #a3e635;
+      --accent-green: #16a34a;
+      --accent-gold: #facc15;
+      --accent-teal: #10b981;
+      --accent-blue: #38bdf8;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-main);
+      color: #f8fafc;
+      line-height: 1.55;
+      padding: 16px;
+    }
+    a { text-decoration: none; }
+    .container { max-width: 980px; margin: 0 auto; }
+
+    /* GLOBAL NAV */
+    .tpr-global-nav {
+      width: 100%;
+      margin: 0 auto 16px auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid #334155;
+      padding: 8px 12px;
+      border-radius: 30px;
+    }
+    .tpr-nav-pill {
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .tpr-nav-pill:hover { transform: translateY(-1px); filter: brightness(1.1); }
+    .nav-home { background: #0f172a; color: #a3e635 !important; border: 1px solid #a3e635; }
+    .nav-ai { background: #facc15; color: #000 !important; }
+    .nav-hub { background: linear-gradient(135deg, #16a34a, #0284c7); color: #fff !important; }
+    .nav-events { background: #1e1b4b; color: #c084fc !important; border: 1px solid #a855f7; }
+    .nav-doubles { background: #065e46; color: #6ee7b7 !important; border: 1px solid #10b981; }
+    .nav-athlete { background: #1e293b; color: #facc15 !important; border: 1px solid #facc15; }
+    .nav-admin { background: #334155; color: #facc15 !important; border: 1px solid #64748b; }
+
+    /* HERO */
+    .doubles-hero {
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 60%, #172554 100%);
+      border: 2px solid var(--accent-teal);
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .doubles-hero h1 {
+      font-size: 23px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .doubles-hero h1 span { color: var(--accent-lime); }
+    .doubles-hero p {
+      font-size: 13px;
+      color: #cbd5e1;
+      max-width: 720px;
+      margin: 0 auto 16px auto;
+    }
+    .hero-btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* MODE TABS */
+    .mode-switch-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .mode-switch-btn {
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 13px 14px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .mode-switch-btn.active {
+      background: linear-gradient(135deg, #16a34a, #0284c7);
+      border-color: var(--accent-lime);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
+    }
+
+    /* FILTER / CALCULATOR CARD */
+    .calc-card {
+      background: var(--card-bg);
+      border: 1px solid var(--accent-gold);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .form-input:focus { border-color: var(--accent-lime); outline: none; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #16a34a, #0284c7);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #facc15, #eab308);
+      color: #000;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 25px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-teal {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 25px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quick-chip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      align-items: center;
+    }
+    .q-chip {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 15px;
+      cursor: pointer;
+    }
+    .q-chip:hover {
+      border-color: var(--accent-lime);
+      color: var(--accent-lime);
+    }
+
+    .calc-result-strip {
+      display: none;
+      margin-top: 12px;
+      background: #0f172a;
+      border: 1px dashed var(--accent-lime);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+
+    /* CARDS GRID */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+    .item-card {
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .item-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-lime);
+    }
+    .p-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .p-id-badge {
+      background: rgba(250, 204, 21, 0.15);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+    .court-type-badge {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+    .p-rating-box { text-align: right; flex-shrink: 0; }
+    .p-vtf { font-size: 17px; font-weight: 800; color: var(--accent-lime); }
+    .p-tpr { font-size: 10.5px; color: #94a3b8; font-weight: 700; }
+
+    .p-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0 12px 0;
+    }
+    .p-tag {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+    .p-tag.warn { border-color: #f97316; color: #fdba74; }
+
+    /* SLOT PROGRESS BAR FOR SOCIAL HIT */
+    .slot-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+    .slot-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .slot-bar-bg {
+      width: 100%;
+      height: 7px;
+      background: #1e293b;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .slot-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #a3e635, #10b981);
+      border-radius: 10px;
+      transition: width 0.3s;
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(6px);
+      z-index: 99999;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+    }
+    .modal-box {
+      background: #1e293b;
+      border: 2px solid var(--accent-lime);
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .form-group { margin-bottom: 10px; }
+    .form-group label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-lime);
+      margin-bottom: 4px;
+    }
+    .form-hint {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    #toast-msg {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #16a34a;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-weight: 800;
+      font-size: 12px;
+      z-index: 999999;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      border: 1px solid #facc15;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-msg"></div>
+
+  <!-- DANH SÁCH GỢI Ý TỰ ĐIỀN (DATALIST) CHO TOÀN TRANG -->
+  <datalist id="vnLocationsDatalist">
+    <option value="TP. Hồ Chí Minh">
+    <option value="Quận 7, TP.HCM">
+    <option value="TP. Thủ Đức, TP.HCM">
+    <option value="Quận Bình Thạnh / Gò Vấp, TP.HCM">
+    <option value="Hà Nội">
+    <option value="Mỹ Đình / Cầu Giấy, Hà Nội">
+    <option value="Đà Lạt, Lâm Đồng">
+    <option value="Bảo Lộc, Lâm Đồng">
+    <option value="Đà Nẵng">
+    <option value="Nha Trang, Khánh Hòa">
+    <option value="Vũng Tàu, Bà Rịa - Vũng Tàu">
+    <option value="Thủ Dầu Một, Bình Dương">
+    <option value="Biên Hòa, Đồng Nai">
+    <option value="Cần Thơ">
+    <option value="Hải Phòng">
+    <option value="Vinh, Nghệ An">
+  </datalist>
+
+  <datalist id="divCapDatalist">
+    <option value="1250">Đôi Nam / Nam Nữ 1250</option>
+    <option value="1300">Đôi Nam / Nam Nữ 1300</option>
+    <option value="1350">Đôi Nam 1350</option>
+    <option value="1400">Đôi Nam 1400</option>
+    <option value="1450">Đôi Nam 1450</option>
+    <option value="1500">Đôi Nam 1500</option>
+  </datalist>
+
+  <datalist id="playStyleDatalist">
+    <option value="Lưới chắc / Bắt volley tốt">
+    <option value="Phông bền / Điều bóng đều 2 cánh">
+    <option value="Giao bóng uy lực / Công lưới">
+    <option value="Forehand topspin nặng / Dứt điểm">
+    <option value="Backhand 2 tay ổn định / Trả giao bóng tốt">
+    <option value="Đánh đôi ăn ý / Di chuyển linh hoạt">
+  </datalist>
+
+  <datalist id="hitFormatDatalist">
+    <option value="🎾 Đánh Đôi Xoay Vòng">
+    <option value="🔥 Đánh Đơn (1 vs 1)">
+    <option value="👫 Đánh Đôi Nam Nữ Giao Lưu">
+    <option value="🧺 Đánh Tập / Rổ Bóng">
+    <option value="🏆 Đánh Set Chạm 6 Bóng Vàng">
+  </datalist>
+
+  <datalist id="timeSlotDatalist">
+    <option value="Tối nay • 19:00 – 21:00">
+    <option value="Chiều nay • 17:00 – 19:00">
+    <option value="Sáng mai • 07:00 – 09:30">
+    <option value="Thứ 7 • 08:00 – 10:30 Sáng">
+    <option value="Chủ Nhật • 16:30 – 19:00 Chiều">
+  </datalist>
+
+  <div class="container">
+    <!-- GLOBAL NAV -->
+    <nav class="tpr-global-nav">
+      <a href="/" class="tpr-nav-pill nav-home">🏠 Trang Chủ TPR</a>
+      <a href="/ai-passport" class="tpr-nav-pill nav-ai">🎾 AI Chấm Trình Tennis</a>
+      <a href="/live-hub" class="tpr-nav-pill nav-hub">🏟️ Sân Đấu & VAR Tennis</a>
+      <a href="/events" class="tpr-nav-pill nav-events">📅 Sự Kiện & Ảnh Giải</a>
+      <a href="/doubles" class="tpr-nav-pill nav-doubles">🤝 Ghép Cặp & Kèo Sân</a>
+      <a href="/athletes" class="tpr-nav-pill nav-athlete">🪪 Hồ Sơ & BXH VĐV</a>
+      <a href="/admin" class="tpr-nav-pill nav-admin">🛡️ Quản Trị Mod</a>
+    </nav>
+
+    <!-- HERO -->
+    <div class="doubles-hero">
+      <h1>🤝 GHÉP CẶP ĐÁNH GIẢI & <span>CÁP KÈO GIAO LƯU SÂN</span></h1>
+      <p>
+        Tự do chọn hoặc gõ địa điểm sân đấu, nội dung thi đấu và mức trình <strong>VTF / TPR</strong> trên toàn quốc để tìm đồng đội đánh giải hoặc chia tiền sân giao lưu.
+      </p>
+      <div class="hero-btn-row">
+        <button type="button" class="btn-gold" onclick="openPostPartnerModal()">
+          🏆 Đăng Tin Tìm Partner Đánh Giải
+        </button>
+        <button type="button" class="btn-teal" onclick="openCreateHitModal()">
+          🎾 Mở Kèo Giao Lưu & Chia Tiền Sân
+        </button>
+      </div>
+    </div>
+
+    <!-- CHUYỂN ĐỔI 2 CHẾ ĐỘ -->
+    <div class="mode-switch-bar">
+      <button type="button" class="mode-switch-btn active" id="btnModeTournament" onclick="switchDoublesMode('tournament')">
+        🏆 Ghép Cặp Đánh Giải (Cân Trình VTF)
+      </button>
+      <button type="button" class="mode-switch-btn" id="btnModeSocial" onclick="switchDoublesMode('social')">
+        🎾 Cáp Kèo Giao Lưu & Chia Sân (<span id="socialCountBadge">4</span>)
+      </button>
+    </div>
+
+    <!-- =========================================================
+         CHẾ ĐỘ 1: GHÉP CẶP ĐÁNH GIẢI (TOURNAMENT PARTNER)
+         ========================================================= -->
+    <div id="sectionTournamentMode">
+      <div class="calc-card">
+        <div style="font-size:14px; font-weight:800; color:var(--accent-gold);">
+          🧮 BỘ LỌC TÌM ĐỒNG ĐỘI LINH HOẠT THEO TRẦN GIẢI & KHU VỰC
+        </div>
+        <div class="calc-grid">
+          <div>
+            <label style="font-size:11px; color:var(--text-muted); font-weight:700;">Tổng trình giải (Chọn hoặc gõ số)</label>
+            <input type="number" id="calcTargetDiv" list="divCapDatalist" class="form-input" value="1300" min="1100" max="2200" step="5" placeholder="VD: 1250, 1320..." oninput="runPartnerFilter()">
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--text-muted); font-weight:700;">Dung sai cộng thêm (+VTF)</label>
+            <input type="number" id="calcTolerance" class="form-input" value="15" min="0" max="50" step="5" oninput="runPartnerFilter()">
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--text-muted); font-weight:700;">Điểm VTF hiện tại của bạn</label>
+            <input type="number" id="calcMyVtf" class="form-input" value="660" min="500" max="1200" step="5" oninput="runPartnerFilter()">
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--text-muted); font-weight:700;">Khu vực / Tỉnh thành (Gõ tự do)</label>
+            <input type="text" id="calcAreaFilter" list="vnLocationsDatalist" class="form-input" placeholder="Tất cả (hoặc gõ Đà Lạt, Q7...)" oninput="runPartnerFilter()">
+          </div>
+        </div>
+
+        <div class="quick-chip-bar">
+          <span style="font-size:11px; color:#94a3b8; font-weight:700;">Chọn nhanh trình giải:</span>
+          <span class="q-chip" onclick="setQuickDivCap(1250)">1250</span>
+          <span class="q-chip" onclick="setQuickDivCap(1300)">1300</span>
+          <span class="q-chip" onclick="setQuickDivCap(1350)">1350</span>
+          <span class="q-chip" onclick="setQuickDivCap(1400)">1400</span>
+          <span class="q-chip" onclick="setQuickDivCap(1450)">1450</span>
+          <span class="q-chip" style="border-color:#ef4444; color:#fca5a5;" onclick="clearPartnerFilters()">✕ Xóa lọc khu vực</span>
+        </div>
+
+        <div id="calcResultStrip" class="calc-result-strip"></div>
+      </div>
+
+      <div class="cards-grid" id="partnersGrid"></div>
+    </div>
+
+    <!-- =========================================================
+         CHẾ ĐỘ 2: CÁP KÈO GIAO LƯU & CHIA SÂN (SOCIAL HIT)
+         ========================================================= -->
+    <div id="sectionSocialMode" style="display:none;">
+      <div class="calc-card" style="border-color:var(--accent-teal);">
+        <div style="font-size:14px; font-weight:800; color:var(--accent-lime);">
+          🏟️ TÌM SÂN GIAO LƯU & CHIA PHÍ (TỰ DO NHẬP ĐỊA ĐIỂM & HÌNH THỨC)
+        </div>
+        <div class="calc-grid">
+          <div>
+            <label style="font-size:11px; color:var(--text-muted); font-weight:700;">Địa điểm / Cụm sân / Tỉnh thành</label>
+            <input type="text" id="socialAreaFilter" list="vnLocationsDatalist" class="form-input" placeholder="Gõ tên sân, quận, tỉnh..." oninput="renderSocialHitsGrid()">
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--text-muted); font-weight:700;">Hình thức chơi (Chọn hoặc gõ)</label>
+            <input type="text" id="socialFormatFilter" list="hitFormatDatalist" class="form-input" placeholder="Tất cả (Đánh đôi, Đơn, Tập...)" oninput="renderSocialHitsGrid()">
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--text-muted); font-weight:700;">Điểm VTF của bạn</label>
+            <input type="number" id="socialMyVtf" class="form-input" value="680" min="500" max="1200" step="10" oninput="renderSocialHitsGrid()">
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn-primary" style="width:100%; height:41px;" onclick="openCreateHitModal()">
+              ➕ MỞ KÈO SÂN MỚI
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards-grid" id="socialHitsGrid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: ĐĂNG TIN TÌM PARTNER ĐÁNH GIẢI (LINH HOẠT TỰ ĐIỀN) -->
+  <div class="modal-overlay" id="postPartnerModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:10px; margin-bottom:12px;">
+        <h4 style="color:#fff; font-size:15px;">🏆 ĐĂNG TIN TÌM ĐỒNG ĐỘI ĐÁNH GIẢI</h4>
+        <button type="button" style="background:#ef4444; color:#fff; border:none; padding:4px 10px; border-radius:8px; font-weight:bold; cursor:pointer;" onclick="closePostPartnerModal()">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label>Mã thẻ TENN-ID hoặc 12 số CCCD (Không bắt buộc)</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="postTennId" class="form-input" placeholder="VD: TENN-8901-452 (hoặc để trống nếu chưa có)">
+          <button type="button" class="btn-primary" style="white-space:nowrap;" onclick="autoFillMyProfile()">Lấy điểm</button>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>Họ & Tên VĐV *</label>
+          <input type="text" id="postFullName" class="form-input" placeholder="VD: Nguyễn Văn A (Nam/Nữ)">
+        </div>
+        <div class="form-group">
+          <label>Điểm VTF hiện tại *</label>
+          <input type="number" id="postVtfScore" class="form-input" value="670" min="500" max="1200">
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>Khu vực / Tỉnh thành / Sân tập *</label>
+          <input type="text" id="postAreaInput" list="vnLocationsDatalist" class="form-input" placeholder="Chọn hoặc tự gõ địa điểm...">
+        </div>
+        <div class="form-group">
+          <label>SĐT / Zalo kết nối *</label>
+          <input type="tel" id="postZaloPhone" class="form-input" placeholder="090xxxxxxx">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Sở trường / Vị trí đánh đôi (Chọn gợi ý hoặc tự điền)</label>
+        <input type="text" id="postPlayStyle" list="playStyleDatalist" class="form-input" placeholder="VD: Lưới chắc, giao bóng tốt, chuyên trái...">
+      </div>
+
+      <div class="form-group">
+        <label>Nội dung giải muốn đánh & Ghi chú chi tiết</label>
+        <textarea id="postNote" class="form-input" rows="2" placeholder="VD: Tìm đồng đội trình ~630-650 đánh giải Đôi Nam 1300 cuối tháng này, chia đôi lệ phí..."></textarea>
+      </div>
+
+      <button type="button" class="btn-primary" style="width:100%; padding:12px;" onclick="submitPartnerListing()">
+        🚀 ĐĂNG TIN TÌM PARTNER ĐÁNH GIẢI
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: MỞ KÈO GIAO LƯU & CHIA SÂN (LINH HOẠT TỰ ĐIỀN) -->
+  <div class="modal-overlay" id="createHitModal">
+    <div class="modal-box" style="border-color:var(--accent-teal);">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:10px; margin-bottom:12px;">
+        <h4 style="color:#fff; font-size:15px;">🎾 MỞ KÈO GIAO LƯU & CHIA TIỀN SÂN</h4>
+        <button type="button" style="background:#ef4444; color:#fff; border:none; padding:4px 10px; border-radius:8px; font-weight:bold; cursor:pointer;" onclick="closeCreateHitModal()">✕</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>Tỉnh / Thành phố / Khu vực *</label>
+          <input type="text" id="hitAreaInput" list="vnLocationsDatalist" class="form-input" placeholder="Chọn hoặc gõ tỉnh/quận...">
+        </div>
+        <div class="form-group">
+          <label>Tên Cụm Sân & Số Sân *</label>
+          <input type="text" id="hitCourtName" class="form-input" placeholder="VD: Sân Hoàng Thiên Q.7 (Sân 2)">
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>Ngày & Khung giờ chơi *</label>
+          <input type="text" id="hitTimeSlot" list="timeSlotDatalist" class="form-input" placeholder="Chọn hoặc tự nhập ngày giờ...">
+        </div>
+        <div class="form-group">
+          <label>Hình thức giao lưu (Chọn/Tự gõ) *</label>
+          <input type="text" id="hitFormatInput" list="hitFormatDatalist" class="form-input" value="🎾 Đánh Đôi Xoay Vòng" placeholder="VD: Đánh đơn, Đôi nam nữ, Tập...">
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>Trình từ (VTF)</label>
+          <input type="number" id="hitMinVtf" class="form-input" value="650" min="500" max="1200">
+        </div>
+        <div class="form-group">
+          <label>Đến (VTF)</label>
+          <input type="number" id="hitMaxVtf" class="form-input" value="750" min="500" max="1200">
+        </div>
+        <div class="form-group">
+          <label>Tổng số người</label>
+          <input type="number" id="hitMaxSlots" class="form-input" value="4" min="2" max="16">
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>Chủ kèo (Tên + TENN-ID) *</label>
+          <input type="text" id="hitHostName" class="form-input" placeholder="Minh Khôi (TENN-8901)">
+        </div>
+        <div class="form-group">
+          <label>SĐT / Zalo Chủ Kèo *</label>
+          <input type="tel" id="hitHostPhone" class="form-input" placeholder="090xxxxxxx">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Chi phí chia sân & Ghi chú luật chơi</label>
+        <input type="text" id="hitCostAndNote" class="form-input" value="120.000đ / người (Bao bóng mới) • Đánh chạm 6 bóng vàng 40-40" placeholder="Nhập chi phí chia sân, nước uống hoặc yêu cầu thêm...">
+      </div>
+
+      <button type="button" class="btn-primary" style="width:100%; padding:12px;" onclick="submitNewSocialHit()">
+        🚀 ĐĂNG KÈO GIAO LƯU LÊN BẢNG TIN
+      </button>
+    </div>
+  </div>
+
+<script>
+  const GOOGLE_SCRIPT_BACKEND = 'https://script.google.com/macros/s/AKfycbxgBJiIWDho6w__NFXlSCtqw5eREbERk39joznTlAP6hW4Bb3tVgSvc6KYezID7c8Wc/exec';
+
+  // DỮ LIỆU TAB 1: TÌM PARTNER ĐÁNH GIẢI
+  let PARTNER_LISTINGS = [
+    {
+      tennId: 'TENN-8901-452',
+      name: 'Nguyễn Minh Khôi',
+      vtf: 650,
+      tpr: 2.45,
+      areaLabel: 'Đà Lạt, Lâm Đồng',
+      style: 'Lưới chắc / Bắt volley tốt',
+      note: 'Tìm đồng đội trình 600–615 đánh giải TPR Đà Lạt Open 1250',
+      phone: '0908111222'
+    },
+    {
+      tennId: 'TENN-3312-9A1',
+      name: 'Trần Hoàng Nam',
+      vtf: 710,
+      tpr: 2.73,
+      areaLabel: 'Quận 7, TP. Hồ Chí Minh',
+      style: 'Giao bóng uy lực / Công lưới',
+      note: 'Tìm partner nữ 590–605 đánh Đôi Nam Nữ 1300 cuối tuần',
+      phone: '0913444555'
+    },
+    {
+      tennId: 'TENN-7745-B04',
+      name: 'Lê Thanh Thảo (Nữ)',
+      vtf: 590,
+      tpr: 2.18,
+      areaLabel: 'TP. Thủ Đức, TP. Hồ Chí Minh',
+      style: 'Phông bền / Trả giao bóng ổn định',
+      note: 'Tìm bạn nam trình 710–725 ghép cặp đánh Sài Gòn Night Cup 1300',
+      phone: '0987666777'
+    },
+    {
+      tennId: 'TENN-5520-C18',
+      name: 'Phạm Quốc Bảo',
+      vtf: 790,
+      tpr: 3.09,
+      areaLabel: 'Mỹ Đình, Hà Nội',
+      style: 'Forehand topspin nặng / Điều bóng',
+      note: 'Tìm partner trình 560–575 đánh giải Đôi Nam 1350',
+      phone: '0904888999'
+    }
+  ];
+
+  // DỮ LIỆU TAB 2: KÈO GIAO LƯU & CHIA SÂN
+  let SOCIAL_HITS = [
+    {
+      id: 'HIT_01',
+      court: 'Cụm Sân Tennis Hoàng Thiên Q.7 (Sân số 3)',
+      areaLabel: 'Quận 7, TP. Hồ Chí Minh',
+      time: 'Tối nay • 19:00 – 21:00',
+      formatLabel: '🎾 Đánh Đôi Xoay Vòng',
+      minVtf: 650,
+      maxVtf: 750,
+      costNote: '120.000đ / người (Sân + Bóng mới) • Đánh chạm 6 bóng vàng 40-40',
+      currentPlayers: 2,
+      maxPlayers: 4,
+      host: 'Trần Hoàng Nam (TENN-3312)',
+      phone: '0913444555'
+    },
+    {
+      id: 'HIT_02',
+      court: 'Cụm Sân Trung Tâm Đà Lạt (Sân mái che)',
+      areaLabel: 'Đà Lạt, Lâm Đồng',
+      time: 'Chiều mai • 16:30 – 18:30',
+      formatLabel: '🔥 Đánh Đơn (1 vs 1)',
+      minVtf: 620,
+      maxVtf: 700,
+      costNote: '150.000đ / người (Chia đôi tiền sân) • Rèn thể lực 2 set',
+      currentPlayers: 1,
+      maxPlayers: 2,
+      host: 'Nguyễn Minh Khôi (TENN-8901)',
+      phone: '0908111222'
+    },
+    {
+      id: 'HIT_03',
+      court: 'Sân Tennis Khu Liên Hợp Mỹ Đình (Sân 1)',
+      areaLabel: 'Nam Từ Liêm, Hà Nội',
+      time: 'Thứ 7 • 07:30 – 10:00 Sáng',
+      formatLabel: '🎾 Đánh Đôi Xoay Vòng',
+      minVtf: 720,
+      maxVtf: 830,
+      costNote: '130.000đ / người (Bao nước suối) • Tuyển thêm 2 slot giao lưu',
+      currentPlayers: 4,
+      maxPlayers: 6,
+      host: 'Phạm Quốc Bảo (TENN-5520)',
+      phone: '0904888999'
+    },
+    {
+      id: 'HIT_04',
+      court: 'Sân Tennis Rạch Chiếc, TP. Thủ Đức',
+      areaLabel: 'TP. Thủ Đức, TP. Hồ Chí Minh',
+      time: 'Chủ Nhật • 17:00 – 19:00',
+      formatLabel: '🧺 Đánh Tập / Rổ Bóng',
+      minVtf: 570,
+      maxVtf: 680,
+      costNote: '100.000đ / người (Có sẵn rổ 120 bóng) • Tập đều phông & lưới',
+      currentPlayers: 2,
+      maxPlayers: 3,
+      host: 'Lê Thanh Thảo (TENN-7745)',
+      phone: '0987666777'
+    }
+  ];
+
+  function showToast(msg, isError = false) {
+    const el = document.getElementById('toast-msg');
+    el.innerText = msg;
+    el.style.background = isError ? '#ef4444' : '#16a34a';
+    el.style.display = 'block';
+    clearTimeout(window._tTimer);
+    window._tTimer = setTimeout(() => { el.style.display = 'none'; }, 3800);
+  }
+
+  // Hàm chuẩn hóa chuỗi tiếng Việt không dấu để tìm kiếm địa điểm thông minh
+  function normalizeText(str) {
+    return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  }
+
+  window.switchDoublesMode = function(mode) {
+    const isTour = mode === 'tournament';
+    document.getElementById('sectionTournamentMode').style.display = isTour ? 'block' : 'none';
+    document.getElementById('sectionSocialMode').style.display = isTour ? 'none' : 'block';
+    document.getElementById('btnModeTournament').classList.toggle('active', isTour);
+    document.getElementById('btnModeSocial').classList.toggle('active', !isTour);
+    if (!isTour) renderSocialHitsGrid();
+  };
+
+  window.setQuickDivCap = function(cap) {
+    document.getElementById('calcTargetDiv').value = cap;
+    runPartnerFilter();
+  };
+
+  window.clearPartnerFilters = function() {
+    document.getElementById('calcAreaFilter').value = '';
+    runPartnerFilter();
+  };
+
+  /* =========================================================
+     LOGIC TAB 1: GHÉP CẶP ĐÁNH GIẢI
+     ========================================================= */
+  window.runPartnerFilter = function() {
+    const divCap = parseInt(document.getElementById('calcTargetDiv').value) || 1300;
+    const tolerance = parseInt(document.getElementById('calcTolerance').value) || 0;
+    const myVtf = parseInt(document.getElementById('calcMyVtf').value) || 650;
+    const areaKw = normalizeText(document.getElementById('calcAreaFilter').value);
+
+    const maxAllowedTotal = divCap + tolerance;
+    const maxPartnerVtf = maxAllowedTotal - myVtf;
+    const minRecommendedVtf = Math.max(550, divCap - 40 - myVtf);
+
+    const strip = document.getElementById('calcResultStrip');
+    strip.style.display = 'block';
+    strip.innerHTML = `
+      🎯 Với điểm của bạn là <strong style="color:#a3e635;">${myVtf} VTF</strong> đăng ký nội dung <strong style="color:#facc15;">${divCap}</strong> (dung sai +${tolerance} = trần ${maxAllowedTotal}):
+      Đồng đội lý tưởng cần có điểm từ <strong>${minRecommendedVtf}</strong> đến <strong style="color:#10b981;">${maxPartnerVtf} VTF</strong>.
+    `;
+
+    const grid = document.getElementById('partnersGrid');
+    const filtered = PARTNER_LISTINGS.filter(p => {
+      const matchArea = !areaKw || normalizeText(p.areaLabel).includes(areaKw) || normalizeText(p.note).includes(areaKw);
+      const matchCap = (myVtf + p.vtf) <= maxAllowedTotal;
+      return matchArea && matchCap;
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:#94a3b8; background:#1e293b; border-radius:14px;">Chưa tìm thấy đồng đội nào khớp tổng trình ≤ ${maxAllowedTotal} VTF ở khu vực này. Hãy bấm <strong>Đăng Tin Tìm Partner</strong>!</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(p => {
+      const totalPairVtf = myVtf + p.vtf;
+      const diffVtf = Math.abs(myVtf - p.vtf);
+      const isCarriedWarning = diffVtf >= 110;
+
+      return `
+        <div class="item-card">
+          <div>
+            <div class="p-header">
+              <div>
+                <span class="p-id-badge">🪪 ${p.tennId}</span>
+                <h3 style="font-size:16px; color:#fff; margin-top:6px;">${p.name}</h3>
+                <div style="font-size:11px; color:#94a3b8;">📍 ${p.areaLabel}</div>
+              </div>
+              <div class="p-rating-box">
+                <div class="p-vtf">${p.vtf} VTF</div>
+                <div class="p-tpr">${p.tpr.toFixed(2)} TPR</div>
+              </div>
+            </div>
+
+            <div style="font-size:12px; color:#e2e8f0; margin-bottom:8px;">
+              "${p.note}"
+            </div>
+
+            <div class="p-tags">
+              <span class="p-tag">🎾 ${p.style}</span>
+              <span class="p-tag" style="border-color:#10b981; color:#6ee7b7;">Tổng cặp: ${totalPairVtf} VTF</span>
+              ${isCarriedWarning ? `<span class="p-tag warn">⚠️ Lệch ${diffVtf} VTF (Elo -80%)</span>` : ''}
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:6px;">
+            <a href="https://zalo.me/${p.phone}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="flex:1;">
+              💬 Nhắn Zalo (${p.phone.slice(0, 4)}***)
+            </a>
+            <button type="button" class="btn-primary" style="background:#334155;" onclick="showToast('🤝 Đã gửi lời mời ghép cặp tới ${p.name}!')">
+              🤝 Mời Ghép
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  };
+
+  /* =========================================================
+     LOGIC TAB 2: CÁP KÈO GIAO LƯU & CHIA SÂN
+     ========================================================= */
+  window.renderSocialHitsGrid = function() {
+    const areaKw = normalizeText(document.getElementById('socialAreaFilter').value);
+    const formatKw = normalizeText(document.getElementById('socialFormatFilter').value);
+    const myVtf = parseInt(document.getElementById('socialMyVtf').value) || 680;
+
+    document.getElementById('socialCountBadge').innerText = SOCIAL_HITS.length;
+
+    const filtered = SOCIAL_HITS.filter(h => {
+      const matchArea = !areaKw || normalizeText(h.areaLabel).includes(areaKw) || normalizeText(h.court).includes(areaKw);
+      const matchFmt = !formatKw || normalizeText(h.formatLabel).includes(formatKw);
+      return matchArea && matchFmt;
+    });
+
+    const grid = document.getElementById('socialHitsGrid');
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:#94a3b8; background:#1e293b; border-radius:14px;">Chưa có kèo giao lưu nào khớp từ khóa tìm kiếm. Hãy bấm <strong>Mở Kèo Sân Mới</strong>!</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(h => {
+      const slotsLeft = Math.max(0, h.maxPlayers - h.currentPlayers);
+      const pct = Math.min(100, Math.round((h.currentPlayers / h.maxPlayers) * 100));
+      const isSkillFit = myVtf >= (h.minVtf - 25) && myVtf <= (h.maxVtf + 25);
+
+      return `
+        <div class="item-card" style="border-color:${slotsLeft > 0 ? '#334155' : '#475569'};">
+          <div>
+            <div class="p-header">
+              <div>
+                <span class="court-type-badge">${h.formatLabel}</span>
+                <h3 style="font-size:15.5px; color:#fff; margin-top:6px;">${h.court}</h3>
+                <div style="font-size:11px; color:#94a3b8; margin-top:2px;">📍 ${h.areaLabel}</div>
+                <div style="font-size:11.5px; color:#facc15; font-weight:700; margin-top:2px;">⏰ ${h.time}</div>
+              </div>
+              <div class="p-rating-box">
+                <div style="font-size:10.5px; color:#94a3b8; font-weight:700;">TRÌNH KÈO</div>
+                <div style="font-size:13.5px; font-weight:800; color:#a3e635;">${h.minVtf}–${h.maxVtf}</div>
+              </div>
+            </div>
+
+            <div style="font-size:12px; color:#cbd5e1; margin-bottom:10px;">
+              💰 ${h.costNote}
+            </div>
+
+            <div class="p-tags">
+              <span class="p-tag">👤 Chủ kèo: ${h.host}</span>
+              ${isSkillFit
+                ? `<span class="p-tag" style="border-color:#10b981; color:#6ee7b7;">✅ Hợp trình của bạn (${myVtf})</span>`
+                : `<span class="p-tag warn">⚠️ Lệch trình (${myVtf} VTF)</span>`}
+            </div>
+
+            <div class="slot-box">
+              <div class="slot-top">
+                <span style="color:#cbd5e1;">Đã có: <strong style="color:#fff;">${h.currentPlayers}/${h.maxPlayers} tay vợt</strong></span>
+                <span style="color:${slotsLeft > 0 ? '#10b981' : '#ef4444'};">
+                  ${slotsLeft > 0 ? `🟢 Còn ${slotsLeft} chỗ trống` : '🔴 Đã đủ người'}
+                </span>
+              </div>
+              <div class="slot-bar-bg">
+                <div class="slot-bar-fill" style="width:${pct}%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-primary" style="flex:1; ${slotsLeft === 0 ? 'opacity:0.5; cursor:not-allowed;' : ''}" ${slotsLeft === 0 ? 'disabled' : ''} onclick="joinSocialHit('${h.id}')">
+              ✋ Xin Vào Kèo (${slotsLeft > 0 ? '+1 Slot' : 'Full'})
+            </button>
+            <a href="https://zalo.me/${h.phone}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="background:#334155;">
+              💬 Zalo
+            </a>
+          </div>
+        </div>
+      `;
+    }).join('');
+  };
+
+  window.joinSocialHit = function(hitId) {
+    const hit = SOCIAL_HITS.find(x => x.id === hitId);
+    if (!hit || hit.currentPlayers >= hit.maxPlayers) return;
+    hit.currentPlayers++;
+    renderSocialHitsGrid();
+    showToast(`🎉 Đã giữ 1 chỗ tại "${hit.court}"! Hãy nhắn Zalo chủ kèo (${hit.phone}) để chốt sân.`);
+  };
+
+  /* MODALS */
+  window.openPostPartnerModal = function() { document.getElementById('postPartnerModal').style.display = 'flex'; };
+  window.closePostPartnerModal = function() { document.getElementById('postPartnerModal').style.display = 'none'; };
+
+  window.openCreateHitModal = function() { document.getElementById('createHitModal').style.display = 'flex'; };
+  window.closeCreateHitModal = function() { document.getElementById('createHitModal').style.display = 'none'; };
+
+  window.autoFillMyProfile = async function() {
+    const q = document.getElementById('postTennId').value.trim();
+    if (!q) {
+      showToast('⚠️ Vui lòng nhập mã TENN-ID hoặc 12 số CCCD trước!', true);
+      return;
+    }
+    try {
+      const res = await fetch(`${GOOGLE_SCRIPT_BACKEND}?action=getAthleteProfile&q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      if (data && data.success && data.exists) {
+        document.getElementById('postFullName').value = data.registeredName || '';
+        document.getElementById('postVtfScore').value = data.vtfPoint || 670;
+        showToast(`✅ Đã tải điểm trình ${data.vtfPoint} VTF của ${data.registeredName}!`);
+      } else {
+        showToast('ℹ️ Chưa tìm thấy hồ sơ trên hệ thống, bạn có thể nhập tay điểm hiện tại.', true);
+      }
+    } catch (e) {
+      showToast('❌ Lỗi kết nối máy chủ!', true);
+    }
+  };
+
+  window.submitPartnerListing = function() {
+    const tennId = (document.getElementById('postTennId').value.trim() || 'TENN-SELF').toUpperCase();
+    const name = document.getElementById('postFullName').value.trim();
+    const vtf = parseInt(document.getElementById('postVtfScore').value) || 670;
+    const areaLabel = document.getElementById('postAreaInput').value.trim() || 'Toàn quốc';
+    const style = document.getElementById('postPlayStyle').value.trim() || 'Đánh đôi linh hoạt';
+    const phone = document.getElementById('postZaloPhone').value.trim();
+    const note = document.getElementById('postNote').value.trim() || 'Tìm đồng đội đánh giải phong trào';
+
+    if (!name || phone.length < 9) {
+      showToast('⚠️ Vui lòng nhập Họ Tên và SĐT Zalo hợp lệ!', true);
+      return;
+    }
+
+    const tpr = +(2.0 + Math.max(0, vtf - 550) / 220).toFixed(2);
+    PARTNER_LISTINGS.unshift({
+      tennId, name, vtf, tpr,
+      areaLabel, style, note, phone
+    });
+
+    closePostPartnerModal();
+    switchDoublesMode('tournament');
+    runPartnerFilter();
+    showToast('🎉 Đã đăng tin tìm partner đánh giải!');
+  };
+
+  window.submitNewSocialHit = function() {
+    const areaLabel = document.getElementById('hitAreaInput').value.trim() || 'Khu vực tự do';
+    const court = document.getElementById('hitCourtName').value.trim();
+    const time = document.getElementById('hitTimeSlot').value.trim();
+    const formatLabel = document.getElementById('hitFormatInput').value.trim() || '🎾 Đánh Giao Lưu';
+    const minVtf = parseInt(document.getElementById('hitMinVtf').value) || 650;
+    const maxVtf = parseInt(document.getElementById('hitMaxVtf').value) || 750;
+    const maxPlayers = Math.max(2, parseInt(document.getElementById('hitMaxSlots').value) || 4);
+    const host = document.getElementById('hitHostName').value.trim();
+    const phone = document.getElementById('hitHostPhone').value.trim();
+    const costNote = document.getElementById('hitCostAndNote').value.trim() || 'Chia đều tiền sân + bóng';
+
+    if (!court || !time || !host || phone.length < 9) {
+      showToast('⚠️ Vui lòng nhập đủ Tên sân, Giờ chơi, Tên chủ kèo và SĐT Zalo!', true);
+      return;
+    }
+
+    SOCIAL_HITS.unshift({
+      id: `HIT_${Date.now()}`,
+      court, areaLabel, time, formatLabel,
+      minVtf, maxVtf, costNote,
+      currentPlayers: 1,
+      maxPlayers,
+      host, phone
+    });
+
+    closeCreateHitModal();
+    switchDoublesMode('social');
+    showToast('🎾 Đã mở kèo giao lưu & chia sân thành công!');
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    runPartnerFilter();
+    renderSocialHitsGrid();
+  });
+</script><!-- TỰ ĐỘNG TÍCH HỢP NÚT HLV & LỚP TẬP VÀO MENU ĐIỀU HƯỚNG -->
+<script>
+(function injectCoachNavButton() {
+  document.addEventListener('DOMContentLoaded', function() {
+    const navBar = document.querySelector('.tpr-global-nav, .pvr-global-nav');
+    if (!navBar || navBar.querySelector('a[href="/coaches"]')) return;
+
+    const isTpr = navBar.classList.contains('tpr-global-nav');
+    const coachLink = document.createElement('a');
+    coachLink.href = '/coaches';
+    coachLink.className = isTpr ? 'tpr-nav-pill' : 'pvr-nav-pill';
+    coachLink.style.cssText = 'background:#0369a1; color:#e0f2fe !important; border:1px solid #38bdf8;';
+    coachLink.innerHTML = '🎓 HLV & Lớp Tập';
+
+    if (window.location.pathname.includes('/coaches')) {
+      coachLink.style.boxShadow = '0 0 0 2px #fff';
+    }
+
+    // Chèn ngay trước nút "Quản Trị Mod" (/admin) để bố cục cân đối nhất
+    const adminLink = navBar.querySelector('a[href="/admin"]');
+    if (adminLink) {
+      navBar.insertBefore(coachLink, adminLink);
+    } else {
+      navBar.appendChild(coachLink);
+    }
+  });
+})();
+</script>
+</body>
+</html>
