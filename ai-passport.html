@@ -1,1304 +1,873 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TPR AI Passport - Tennis Verified Rating</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TVR AI Passport • Tennis Verified Rating Engine V3.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
-
   <style>
     :root {
-      --bg-main: #0f172a;
-      --card-bg: #1e293b;
-      --accent-lime: #a3e635;
-      --accent-green: #16a34a;
-      --accent-gold: #facc15;
+      --bg-main: #06101c;
+      --bg-card: #0d1b2a;
+      --bg-input: #1b263b;
+      --border: #334155;
+      --text-main: #f8fafc;
       --text-muted: #94a3b8;
+      --lime: #a3e635;
+      --gold: #f59e0b;
+      --blue: #38bdf8;
+      --green: #10b981;
+      --red: #ef4444;
     }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      margin: 0;
-      padding: 16px;
-      background: var(--bg-main);
-      color: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #0f2942 0%, var(--bg-main) 65%);
+      color: var(--text-main);
       min-height: 100vh;
+      padding: 20px 14px 60px;
     }
-
-    a { text-decoration: none; }
-
-    .app-header {
-      width: 100%;
-      max-width: 650px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid #334155;
+    .container { max-width: 780px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08);
     }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--accent-lime);
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: linear-gradient(135deg, #a3e635, #65a30d);
+      color: #06101c; font-weight: 900; padding: 6px 11px; border-radius: 8px; font-size: 13px;
     }
-
-    .btn-lang {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fff;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
+    .brand-title { font-weight: 800; font-size: 16px; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+    .nav-links a {
+      color: var(--lime); text-decoration: none; font-size: 12px; font-weight: 600;
+      padding: 6px 12px; border: 1px solid rgba(163,230,53,0.35); border-radius: 8px;
     }
-
-    .main-container { width: 100%; max-width: 650px; }
-
     .card {
-      background: var(--card-bg);
-      border: 1px solid #334155;
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-      text-align: left;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; margin-bottom: 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
     }
-
-    .access-gate-card {
-      background: linear-gradient(135deg, #064e3b, #0f172a);
-      border: 1px solid var(--accent-gold);
-      border-radius: 16px;
-      padding: 28px 20px;
-      text-align: center;
-      margin-bottom: 20px;
+    .card-title {
+      font-size: 15px; font-weight: 800; color: var(--lime);
+      margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
     }
-
-    .access-input {
-      width: 100%;
-      max-width: 280px;
-      padding: 12px 16px;
-      background: #0f172a;
-      border: 1px solid var(--accent-lime);
-      border-radius: 10px;
-      color: var(--accent-gold);
-      font-size: 15px;
-      font-weight: 800;
-      text-align: center;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin: 14px auto;
-      display: block;
-      outline: none;
+    .gate-box { text-align: center; padding: 12px 6px; }
+    .gate-input-row { display: flex; gap: 8px; max-width: 440px; margin: 14px auto 10px; }
+    input[type="text"], input[type="tel"], input[type="number"], select {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+      color: var(--text-main); padding: 11px 13px; border-radius: 10px;
+      font-size: 14px; font-family: inherit; outline: none;
     }
-
-    .card-title { font-size: 15px; font-weight: 800; color: var(--accent-gold); margin: 0 0 6px 0; }
-    .card-subtitle { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5; }
-    .form-group { margin-bottom: 16px; }
-    .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--accent-lime); margin-bottom: 8px; }
-
-    .form-control {
-      width: 100%;
-      padding: 10px 12px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      color: #fff;
-      font-size: 13px;
-      box-sizing: border-box;
-      outline: none;
+    input:focus, select:focus { border-color: var(--lime); }
+    .btn {
+      border: none; border-radius: 10px; padding: 11px 16px; font-weight: 700;
+      font-size: 13px; cursor: pointer; font-family: inherit; transition: 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-
-    .input-mode-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
-    .tab-btn {
-      flex: 1;
-      padding: 8px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: var(--text-muted);
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-    }
-    .tab-btn.active { background: rgba(163, 230, 53, 0.15); border-color: var(--accent-lime); color: var(--accent-lime); }
-
-    .file-input-wrapper {
-      border: 2px dashed #334155;
-      border-radius: 8px;
-      padding: 14px;
-      text-align: center;
-      background: #0f172a;
-      cursor: pointer;
-    }
-
-    .badge-group { display: flex; flex-wrap: wrap; gap: 6px; }
-    .badge-opt {
-      padding: 7px 12px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: #cbd5e1;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .badge-opt.active { background: var(--accent-lime); color: #000; border-color: var(--accent-lime); font-weight: 800; }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
+    .btn-lime { background: linear-gradient(135deg, #a3e635, #65a30d); color: #06101c; }
+    .btn-blue { background: rgba(56,189,248,0.16); color: var(--blue); border: 1px solid rgba(56,189,248,0.4); }
+    .btn-outline { background: transparent; color: var(--text-muted); border: 1px solid var(--border); width: 100%; }
     .btn-submit {
-      width: 100%;
-      padding: 14px;
-      background: linear-gradient(135deg, #16a34a, #0284c7);
-      color: #fff;
-      font-weight: 800;
-      font-size: 14px;
-      border: none;
-      border-radius: 30px;
-      cursor: pointer;
-      margin-top: 10px;
-      transition: transform 0.2s;
+      width: 100%; padding: 15px; font-size: 15px; font-weight: 800;
+      background: linear-gradient(135deg, #a3e635, #16a34a); color: #06101c;
+      border-radius: 12px; margin-top: 10px; box-shadow: 0 8px 24px rgba(163,230,53,0.25);
     }
-    .btn-submit:hover { transform: translateY(-2px); filter: brightness(1.08); }
-    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    .field-group { margin-bottom: 14px; }
+    .field-label { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; display: block; }
+    .qr-cccd-bar {
+      background: rgba(163,230,53,0.08); border: 1px dashed rgba(163,230,53,0.45);
+      border-radius: 12px; padding: 12px; margin-bottom: 14px;
+    }
+    .qr-cccd-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    #qrReaderBox {
+      display: none; margin-top: 10px; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--lime); background: #000;
+    }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pill {
+      background: var(--bg-input); border: 1px solid var(--border); color: var(--text-muted);
+      padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .pill.active { background: rgba(163,230,53,0.2); border-color: var(--lime); color: #fff; }
+    .consent-row {
+      display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--text-muted);
+      background: rgba(255,255,255,0.03); padding: 10px; border-radius: 8px; margin-top: 8px;
+    }
+    .consent-row input { margin-top: 2px; accent-color: var(--lime); }
+    .dropzone {
+      border: 2px dashed #475569; border-radius: 12px; padding: 20px; text-align: center;
+      cursor: pointer; background: rgba(13,27,42,0.6); transition: 0.2s;
+    }
+    .dropzone:hover { border-color: var(--lime); }
+    .alert-box {
+      display: none; padding: 13px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      margin-top: 12px; line-height: 1.45;
+    }
+    .alert-error { background: rgba(239,68,68,0.15); border: 1px solid var(--red); color: #fecaca; }
+    .alert-info { background: rgba(56,189,248,0.15); border: 1px solid var(--blue); color: #bae6fd; }
 
-    .status-box {
+    #passportCard {
       display: none;
-      background: #0f172a;
-      border: 1px solid var(--accent-gold);
-      border-radius: 12px;
-      padding: 16px;
-      text-align: center;
-      font-size: 13px;
-      margin-bottom: 20px;
+      background: linear-gradient(155deg, #081322 0%, #0f243a 55%, #060f1a 100%);
+      border: 2px solid var(--lime); border-radius: 20px; padding: 22px;
+      margin-top: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
     }
-
-    .passport-card {
-      display: none;
-      background: linear-gradient(135deg, #064e3b, #0f172a);
-      border: 2px solid var(--accent-gold);
-      border-radius: 16px;
-      padding: 20px;
-      text-align: left;
-      margin-bottom: 16px;
+    .badge-tier {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-bottom: 8px;
     }
-
-    .passport-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #334155;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-      gap: 8px;
+    .badge-gold { background: linear-gradient(135deg, #facc15, #eab308); color: #0f172a; }
+    .badge-lime { background: linear-gradient(135deg, #a3e635, #65a30d); color: #06101c; }
+    .badge-self { background: rgba(148,163,184,0.2); border: 1px solid #64748b; color: #e2e8f0; }
+    .score-hero {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      flex-wrap: wrap; gap: 12px; margin: 8px 0 14px;
     }
-
-    .badge-certified {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 12px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+    .main-tpr { font-size: 38px; font-weight: 900; color: var(--lime); line-height: 1; }
+    .sub-pill {
+      display: inline-block; padding: 4px 9px; border-radius: 6px; font-size: 12px;
+      font-weight: 800; margin-left: 6px; vertical-align: middle;
     }
-    .tick-badge-gold { background: linear-gradient(135deg, #facc15, #eab308); color: #000; }
-    .tick-badge-blue { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; }
-    .tick-badge-pending { background: rgba(250, 204, 21, 0.2); border: 1px solid #facc15; color: #facc15; }
-
-    .rating-pill-badge {
-      background: linear-gradient(135deg, #eab308, #ca8a04);
-      color: #000;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 8px;
-      margin-left: 4px;
+    .pill-vtf { background: #f59e0b; color: #090d16; }
+    .pill-ntrp { background: rgba(56,189,248,0.18); border: 1px solid var(--blue); color: var(--blue); }
+    .stat-box {
+      background: rgba(13,27,42,0.85); border: 1px solid rgba(148,163,184,0.22);
+      border-radius: 12px; padding: 12px 8px; text-align: center;
     }
-
-    .three-tier-grid, .score-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
+    .stat-val { font-size: 20px; font-weight: 800; color: var(--blue); }
+    .stat-lbl { font-size: 10px; font-weight: 700; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; }
+    .athlete-meta-box {
+      border: 1px dashed rgba(163,230,53,0.4); border-radius: 12px;
+      padding: 12px 14px; margin: 14px 0; background: rgba(6,16,28,0.55);
+      font-size: 13px; line-height: 1.5;
     }
-
-    .tier-pillar, .score-item {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px 6px;
-      text-align: center;
+    .qr-footer {
+      display: flex; align-items: center; gap: 14px;
+      background: rgba(13,27,42,0.9); border: 1px solid rgba(163,230,53,0.45);
+      border-radius: 14px; padding: 12px;
     }
-
-    .score-value { font-size: 17px; font-weight: 800; color: var(--accent-lime); }
-    .score-label { font-size: 9.5px; color: var(--text-muted); margin-top: 2px; }
-
-    .target-box {
-      background: #0f172a;
-      border: 1px dashed var(--accent-lime);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 11.5px;
-      margin-bottom: 16px;
-      line-height: 1.6;
-    }
-
-    .qr-section {
-      background: linear-gradient(135deg, #0f172a, #064e3b);
-      border: 1px solid var(--accent-gold);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .qr-container {
-      width: 110px;
-      height: 110px;
-      background: #fff;
-      padding: 5px;
-      border-radius: 8px;
-      border: 2px solid var(--accent-gold);
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .qr-container canvas, .qr-container img { width: 100% !important; height: 100% !important; }
-
-    .passport-actions {
-      display: none;
-      gap: 10px;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-    }
-
-    .tpr-global-nav {
-      width: 100%;
-      max-width: 1040px;
-      margin: 0 auto 16px auto;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      background: rgba(30, 41, 59, 0.92);
-      border: 1px solid #334155;
-      padding: 8px 12px;
-      border-radius: 30px;
-    }
-    .tpr-nav-pill {
-      padding: 7px 13px;
-      border-radius: 20px;
-      font-size: 11.5px;
-      font-weight: 800;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .tpr-nav-pill.nav-home { background: #0f172a; color: #a3e635 !important; border: 1px solid #a3e635; }
-    .tpr-nav-pill.nav-hub { background: linear-gradient(135deg, #16a34a, #0284c7); color: #fff !important; }
-    .tpr-nav-pill.nav-events { background: #1e1b4b; color: #c084fc !important; border: 1px solid #a855f7; }
-    .tpr-nav-pill.nav-doubles { background: #064e3b; color: #6ee7b7 !important; border: 1px solid #10b981; }
-    .tpr-nav-pill.nav-admin { background: #334155; color: #facc15 !important; border: 1px solid #64748b; }
-
-    #toast-msg {
-      display: none;
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #16a34a;
-      color: #fff;
-      padding: 10px 20px;
-      border-radius: 25px;
-      font-weight: 800;
-      font-size: 12px;
-      z-index: 999999;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
-      border: 1px solid #facc15;
+    #passportQrCode { background: #fff; padding: 6px; border-radius: 8px; flex-shrink: 0; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1b263b; border: 1px solid var(--lime); color: #fff;
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      z-index: 9999; display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
     }
   </style>
 </head>
 <body>
-
-  <div id="toast-msg"></div>
-
-  <nav class="tpr-global-nav">
-    <a href="/" class="tpr-nav-pill nav-home">🏠 Trang Chủ TPR</a>
-    <a href="/live-hub" class="tpr-nav-pill nav-hub">🏟️ Sân Đấu & VAR Tennis</a>
-    <a href="/coaches" class="tpr-nav-pill" style="background:#0369a1; color:#e0f2fe !important; border:1px solid #38bdf8;">🎓 HLV & Lớp Tập</a>
-    <a href="/events" class="tpr-nav-pill nav-events">📅 Sự Kiện & Ảnh Giải</a>
-    <a href="/doubles" class="tpr-nav-pill nav-doubles">🤝 Ghép Cặp Đôi</a>
-    <a href="/athletes" class="tpr-nav-pill" style="background:#1e293b; color:#facc15 !important; border:1px solid #facc15;">🪪 Hồ Sơ & BXH VĐV</a>
-    <a href="/ladder" class="tpr-nav-pill" style="background:#4c1d95; color:#f3e8ff !important; border:1px solid #c084fc;">⚔️ Thang CLB & Huy Hiệu</a>
-    <a href="/timeline" class="tpr-nav-pill" style="background:linear-gradient(135deg, #059669, #0284c7); color:#fff !important; border:1px solid #a3e635;">📈 Tiến Độ & Highlight</a>
-    <a href="/gear" class="tpr-nav-pill" style="background:linear-gradient(135deg, #ea580c, #eab308); color:#000 !important; border:1px solid #fff;">🛍️ Chợ Dụng Cụ</a>
-    <a href="/admin" class="tpr-nav-pill nav-admin">🛡️ Quản Trị Mod</a>
-  </nav>
-
-  <div class="app-header">
-    <div class="brand-title">
-      <i class="fa-solid fa-baseball" style="color:var(--accent-gold);"></i>
-      <span data-vi="TPR AI PASSPORT V2.0 - TENN-ID VERIFIED" data-en="TPR AI PASSPORT V2.0 - TENN-ID VERIFIED">TPR AI PASSPORT V2.0 - TENN-ID VERIFIED</span>
+<div class="container">
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-badge">TVR V3.0</span>
+      <div>
+        <div class="brand-title">TENNIS AI PASSPORT (TPR)</div>
+        <div class="brand-sub">Hệ thống kiểm định trình độ độc lập • Chuẩn VTF / NTRP / UTR</div>
+      </div>
     </div>
-    <button class="btn-lang" id="langBtn" onclick="toggleLanguage()">🌐 EN / VI</button>
+    <div class="nav-links">
+      <a href="/timeline">📈 Biểu Đồ Tiến Độ</a>
+    </div>
   </div>
 
-  <div class="main-container">
-
-    <!-- CỔNG XÁC THỰC MÃ ĐỐI TÁC / BAN TỔ CHỨC -->
-    <div class="access-gate-card" id="accessGateCard">
-      <i class="fa-solid fa-shield-halved" style="font-size:36px; color:var(--accent-gold); margin-bottom:10px;"></i>
-      <h3 style="margin:0 0 6px 0; font-size:16px; color:#fff;" data-vi="CỔNG THẨM ĐỊNH TRÌNH TENNIS TPR DÀNH CHO BAN TỔ CHỨC" data-en="TPR TENNIS AI RATING GATEWAY FOR ORGANIZERS">
-        CỔNG THẨM ĐỊNH TRÌNH TENNIS TPR DÀNH CHO BAN TỔ CHỨC
-      </h3>
-      <p style="font-size:12px; color:var(--text-muted); margin:0 auto; max-width:420px; line-height:1.5;" data-vi="Vui lòng nhập Mã Giải Đấu (Tournament Access Code) để mở khóa hệ thống chấm trình Tennis AI TPR (VTF / NTRP / UTR)." data-en="Enter your Tournament Access Code to unlock the TPR Tennis AI Rating engine (VTF / NTRP / UTR).">
-        Vui lòng nhập Mã Giải Đấu (Tournament Access Code) để mở khóa hệ thống chấm trình Tennis AI TPR (VTF / NTRP / UTR).
-      </p>
-      <input type="text" id="accessCodeInput" class="access-input" placeholder="NHẬP MÃ..." onkeypress="if(event.key==='Enter') verifyPartnerAccessCode()">
-      <div id="accessErrorMsg" style="display:none; color:#f87171; font-size:12px; font-weight:600; margin-bottom:10px;">
-        ❌ Mã truy cập không hợp lệ hoặc đã hết hạn!
+  <div class="card" id="accessGateCard">
+    <div class="gate-box">
+      <div style="font-size:16px;font-weight:800;color:var(--lime);margin-bottom:6px;">🎾 CỔNG XÁC THỰC KIỂM ĐỊNH TVR TENNIS</div>
+      <div style="font-size:13px;color:#94a3b8;">Nhập mã giải đấu / CLB đối tác để cấp thẻ chính thức, hoặc chọn chế độ VĐV tự kiểm tra trình độ miễn phí.</div>
+      <div class="gate-input-row">
+        <input type="text" id="accessCodeInput" placeholder="Nhập mã BTC / Giải Tennis (VD: TVR2026)..." />
+        <button class="btn btn-lime" onclick="unlockWithPartnerCode()">Mở Khóa BTC</button>
       </div>
-      <button type="button" id="btnVerifyCode" class="btn-submit" style="max-width:280px; margin:0 auto;" onclick="verifyPartnerAccessCode()" data-vi="🔓 MỞ KHÓA HỆ THỐNG TPR" data-en="🔓 UNLOCK TPR SYSTEM">
-        🔓 MỞ KHÓA HỆ THỐNG TPR
+      <div style="max-width:440px;margin:0 auto;">
+        <button class="btn btn-outline" onclick="unlockSelfTestMode()">👤 VĐV Tự Test Trình Độ (Miễn Phí • Cấp Tick Xanh Cá Nhân)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mainFormWrapper" style="display:none;">
+    <div class="card">
+      <div class="card-title">🪪 1. ĐỊNH DANH VẬN ĐỘNG VIÊN & QUÉT QR CCCD</div>
+
+      <div class="qr-cccd-bar">
+        <div style="font-size:12px;font-weight:700;color:var(--lime);">⚡ Tự động điền trong 3 giây từ mã QR góc trên bên phải mặt trước CCCD:</div>
+        <div class="qr-cccd-actions">
+          <button type="button" class="btn btn-blue" onclick="toggleCameraQrScanner()">📷 Quét Camera Trực Tiếp</button>
+          <label class="btn btn-blue" style="cursor:pointer;">
+            🖼️ Chọn Ảnh Thẻ CCCD
+            <input type="file" id="cccdImageInput" accept="image/*" style="display:none;" onchange="scanCccdFromImage(event)" />
+          </label>
+        </div>
+        <div id="qrReaderBox"></div>
+        <div id="qrScanStatus" style="font-size:12px;color:#a3e635;margin-top:6px;display:none;"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label">Họ và Tên VĐV *</label>
+          <input type="text" id="athleteName" placeholder="VD: Trần Quốc Bảo" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Số CCCD (12 số - Mã hóa SHA-256 khóa sàn) *</label>
+          <input type="text" id="cccdInput" maxlength="12" placeholder="Nhập hoặc quét QR 12 số CCCD" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label">📱 Số Điện Thoại (Zalo nhận thông báo giải đấu)</label>
+          <input type="tel" id="phoneInput" maxlength="11" placeholder="VD: 0912345678" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Năm Sinh & Nhóm Tuổi Thi Đấu</label>
+          <input type="text" id="birthYearInput" placeholder="VD: 1988 (35–44) - Tự điền khi quét CCCD" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label">Giới Tính (Sàn chuẩn Nam/Nữ) *</label>
+          <div class="pill-group" data-group="gender">
+            <div class="pill active" data-val="Nam">Nam</div>
+            <div class="pill" data-val="Nữ">Nữ</div>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Tay Thuận Cầm Vợt *</label>
+          <div class="pill-group" data-group="handedness">
+            <div class="pill active" data-val="Tay Phải">Tay Phải</div>
+            <div class="pill" data-val="Tay Trái">Tay Trái</div>
+          </div>
+        </div>
+      </div>
+
+      <label class="consent-row">
+        <input type="checkbox" id="zaloNotifyConsent" checked />
+        <span>Đồng ý nhận thông báo lịch thi đấu, biến động điểm trình TPR/VTF và lời mời giải đấu mới qua Zalo/SMS.</span>
+      </label>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎥 2. VIDEO TENNIS & NHẬN DIỆN TRÊN SÂN</div>
+      <div class="field-group">
+        <label class="field-label">Vị Trí VĐV Trong Video *</label>
+        <div class="pill-group" data-group="court_pos">
+          <div class="pill active" data-val="Sân Gần - Baseline">Sân Gần - Baseline</div>
+          <div class="pill" data-val="Sân Gần - Đánh Đôi Trái">Sân Gần - Đánh Đôi Trái</div>
+          <div class="pill" data-val="Sân Gần - Đánh Đôi Phải">Sân Gần - Đánh Đôi Phải</div>
+          <div class="pill" data-val="Sân Xa - Baseline">Sân Xa - Baseline</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label">Trang Phục Nhận Diện</label>
+          <input type="text" id="outfitDesc" value="Áo Trắng • Quần Đen • Giày Trắng" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Cú Đánh Trái Tay (Backhand)</label>
+          <select id="backhandType">
+            <option value="2 Tay (Two-Handed)">2 Tay (Two-Handed)</option>
+            <option value="1 Tay (One-Handed)">1 Tay (One-Handed)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dropzone" onclick="document.getElementById('videoFileInput').click()">
+        <div style="font-size:24px;margin-bottom:6px;">🎾</div>
+        <div id="videoFileName" style="font-weight:700;font-size:14px;">Chọn video đánh Tennis (MP4/MOV • Quay sau baseline góc 45°)</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:4px;">Đo độc lập Xoay vai (Unit Turn), Vận tốc đầu vợt & Chùng gối chân trụ</div>
+        <input type="file" id="videoFileInput" accept="video/*" style="display:none;" onchange="handleVideoSelect(event)" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏆 3. ĐỐI SOÁT HẠNG ĐẤU & THÀNH TÍCH GIẢI</div>
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label">Nội Dung Dự Kiến Đăng Ký Giải (Đối soát vượt trình)</label>
+          <select id="declaredTier">
+            <option value="Newbie">Newbie / Dưới VTF 640 (Trần ≤ 2.65 TPR)</option>
+            <option value="Đôi Nam 1350">Đôi Nam 1350 / VTF 680 (Trần ≤ 2.85 TPR)</option>
+            <option value="Đôi Nam 1450" selected>Đôi Nam 1450 / VTF 740 (Trần ≤ 3.05 TPR)</option>
+            <option value="Đôi Nam 1600">Đôi Nam 1600 / VTF 820 (Trần ≤ 3.30 TPR)</option>
+            <option value="Open">Hạng Open / Bán chuyên (Không giới hạn)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Tỷ Lệ Thắng Thực Tế (Trận Thắng / Tổng Trận Giải)</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input type="number" id="matchWins" min="0" placeholder="Thắng" />
+            <input type="number" id="totalMatches" min="0" placeholder="Tổng trận" />
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-submit" id="analyzeBtn" onclick="runTvrAudit()">
+        🚀 KIỂM ĐỊNH ĐỘC LẬP RATING TPR & CẤP TENN-ID
       </button>
+
+      <div id="statusBox" class="alert-box alert-info"></div>
+      <div id="errorBox" class="alert-box alert-error"></div>
     </div>
 
-    <!-- FORM CHẤM ĐIỂM TENNIS CHÍNH -->
-    <div class="card" id="formCard" style="display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-        <h3 class="card-title" data-vi="🎾 SÁT HẠCH TRÌNH ĐỘ TENNIS TPR & CẤP THẺ TENN-ID" data-en="🎾 TPR TENNIS SKILL AUDIT & TENN-ID ISSUANCE">
-          🎾 SÁT HẠCH TRÌNH ĐỘ TENNIS TPR & CẤP THẺ TENN-ID
-        </h3>
-        <span id="activePartnerBadge" style="background:rgba(16,185,129,0.2); border:1px solid #10b981; color:#10b981; font-size:10px; font-weight:800; padding:3px 8px; border-radius:12px;">
-          ✔ TPR TENNIS VERIFIED
-        </span>
-      </div>
-      <div class="card-subtitle" data-vi="AI đo độc lập góc xoay vai mở vợt (Unit Turn), vận tốc đầu vợt chuẩn hóa (Swing Velocity) & tải trọng chân trụ (Knee Load) — chống khai khống trình độ." data-en="AI independently measures unit turn, scale-invariant swing velocity & knee load — preventing self-rating inflation.">
-        AI đo độc lập góc xoay vai mở vợt (Unit Turn), vận tốc đầu vợt chuẩn hóa (Swing Velocity) & tải trọng chân trụ (Knee Load) — chống khai khống trình độ.
-      </div>
+    <!-- THẺ PASSPORT TENNIS -->
+    <div id="passportCard">
+      <div id="resBadgeTier" class="badge-tier badge-lime">🎾 TICK XANH • AI VERIFIED</div>
+      <div id="resSubHeadline" style="font-size:12px;color:#cbd5e1;margin-bottom:4px;">Xác thực sinh học AI Độc Lập TVR V3.0</div>
 
-      <div id="rating-form">
-        <div class="form-group" style="background:#0f172a; padding:12px; border-radius:10px; border:1px solid var(--accent-gold);">
-          <label style="color:var(--accent-gold); margin-bottom:6px;">🪪 Định Danh Căn Cước VĐV Tennis (12 Số CCCD để cấp mã TENN-ID):</label>
-          <div class="grid-2">
-            <input type="text" id="vdv_full_name" class="form-control" placeholder="Họ và Tên VĐV (VD: Nguyễn Văn A)...">
-            <input type="text" id="vdv_cccd_id" maxlength="12" class="form-control" placeholder="Nhập 12 số CCCD (VD: 079200008901)...">
-          </div>
-          <div style="margin-top:10px;">
-            <div style="font-size:11px; font-weight:700; color:#cbd5e1; margin-bottom:6px;">
-              Giới tính VĐV (Chuẩn hóa sàn khởi điểm Nam 2.55 TPR / Nữ 2.10 TPR):
-            </div>
-            <div class="badge-group" id="group-gender">
-              <span class="badge-opt active" onclick="selectGenderForAi('Nam', this)">👨 Nam (Sàn 2.55 TPR • VTF 670 • NTRP 3.5)</span>
-              <span class="badge-opt" onclick="selectGenderForAi('Nữ', this)">👩 Nữ (Sàn 2.10 TPR • VTF 570 • NTRP 2.5)</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>1. Phương Thức Tải Video Đánh Tennis (Forehand / Backhand / Serve 30s-1p):</label>
-          <div class="input-mode-tabs">
-            <div class="tab-btn active" id="tabFile" onclick="switchVideoMode('file')">📁 Tải Video Trực Tiếp (AI Đo Khớp)</div>
-            <div class="tab-btn" id="tabUrl" onclick="switchVideoMode('url')">🔗 Dán Link URL (Mod Duyệt)</div>
-          </div>
-          <div id="videoUrlContainer" style="display:none;">
-            <input type="text" id="video_url" class="form-control" placeholder="Dán đường dẫn video Tennis (YouTube / Google Drive)...">
-            <div style="font-size:10.5px; color:#facc15; margin-top:5px;">
-              ℹ️ Lưu ý: Video qua link YouTube/Drive sẽ được tạo hồ sơ sơ bộ & gửi Mod thẩm định trực tiếp (do giới hạn bảo mật CORS của trình duyệt).
-            </div>
-          </div>
-          <div id="videoFileContainer">
-            <div class="file-input-wrapper" onclick="document.getElementById('video_file').click()">
-              <i class="fa-solid fa-cloud-arrow-up" style="font-size:24px; color:var(--accent-lime); margin-bottom:6px;"></i>
-              <div style="font-size:12px; color:#cbd5e1; font-weight:600;" id="fileNameDisplay">
-                Bấm vào đây để chọn clip đánh Tennis từ máy (.mp4 / .mov)
-              </div>
-              <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">(Quay rõ toàn thân sau vạch cuối sân 30s–45s để AI bắt đủ khớp xoay vai, cổ tay & chân trụ)</div>
-            </div>
-            <input type="file" id="video_file" accept="video/*" style="display:none;" onchange="handleFileSelect(this)">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>2. Vị Trí VĐV Trong Khung Hình Video:</label>
-          <div class="badge-group" id="group-court-pos">
-            <span class="badge-opt active" onclick="selectBadge('group-court-pos', this, 'near_right')">Sân Gần - Bên Phải</span>
-            <span class="badge-opt" onclick="selectBadge('group-court-pos', this, 'near_left')">Sân Gần - Bên Trái</span>
-            <span class="badge-opt" onclick="selectBadge('group-court-pos', this, 'far_right')">Sân Xa - Bên Phải</span>
-            <span class="badge-opt" onclick="selectBadge('group-court-pos', this, 'far_left')">Sân Xa - Bên Trái</span>
-          </div>
-        </div>
-
-        <!-- 3. ĐỒNG PHỤC, PHỤ KIỆN & NGOẠI HÌNH -->
-        <div class="form-group" style="background:#0f172a; padding:12px; border-radius:10px; border:1px solid #334155;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-            <label style="margin:0;">3. Nhận Diện Đồng Phục, Phụ Kiện & Ngoại Hình:</label>
-            <button type="button" onclick="autoFillDefaultOutfit()" style="background:rgba(163,230,53,0.15); border:1px solid var(--accent-lime); color:var(--accent-lime); font-size:10.5px; font-weight:800; padding:4px 10px; border-radius:15px; cursor:pointer;">
-              ⚡ Tự Điền Mẫu Chuẩn
-            </button>
-          </div>
-
-          <div style="font-size:11px; color:#94a3b8; font-weight:700; margin-bottom:5px;">👕 Đồng phục thi đấu (Chọn nhanh):</div>
-          <div class="badge-group" id="group-shirt" style="margin-bottom:10px;">
-            <span class="badge-opt active" onclick="toggleIdentityChip('shirt', 'Áo Trắng / Quần Đen', this)">Áo Trắng / Quần Đen</span>
-            <span class="badge-opt" onclick="toggleIdentityChip('shirt', 'Áo Đen / Quần Đen', this)">Áo Đen Full</span>
-            <span class="badge-opt" onclick="toggleIdentityChip('shirt', 'Áo Xanh Dương / Quần Trắng', this)">Áo Xanh / Quần Trắng</span>
-            <span class="badge-opt" onclick="toggleIdentityChip('shirt', 'Áo Đỏ-Vàng Nổi Bật', this)">Áo Đỏ / Vàng</span>
-            <span class="badge-opt" onclick="toggleIdentityChip('shirt', 'Váy Tennis Trắng/Xanh', this)">Váy Tennis (Nữ)</span>
-          </div>
-
-          <div style="font-size:11px; color:#94a3b8; font-weight:700; margin-bottom:5px;">🧢 Phụ kiện đặc trưng (Bấm chọn nhiều):</div>
-          <div class="badge-group" id="group-accessories" style="margin-bottom:10px;">
-            <span class="badge-opt" onclick="toggleMultiChip('accessories', 'Đội Mũ Lưỡi Trai / Visor', this)">🧢 Mũ / Visor</span>
-            <span class="badge-opt" onclick="toggleMultiChip('accessories', 'Đeo Băng Trán (Headband)', this)">🎗️ Băng trán</span>
-            <span class="badge-opt" onclick="toggleMultiChip('accessories', 'Đeo Băng Cổ Tay', this)">⌚ Băng cổ tay</span>
-            <span class="badge-opt" onclick="toggleMultiChip('accessories', 'Đeo Kính Thể Thao/Cận', this)">👓 Đeo kính</span>
-            <span class="badge-opt" onclick="toggleMultiChip('accessories', 'Bó Gối / Bó Bắp Chân', this)">🦵 Bó gối / Ống chân</span>
-            <span class="badge-opt" onclick="toggleMultiChip('accessories', 'Giày Đế Đỏ/Xanh Neon', this)">👟 Giày màu nổi</span>
-          </div>
-
-          <div style="font-size:11px; color:#94a3b8; font-weight:700; margin-bottom:5px;">🧍 Ngoại hình & Tay cầm vợt (AI tự đổi khớp đo tay thuận & chân trụ):</div>
-          <div class="badge-group" id="group-appearance" style="margin-bottom:10px;">
-            <span class="badge-opt active" onclick="toggleMultiChip('appearance', 'Thuận tay phải', this)">✋ Tay phải</span>
-            <span class="badge-opt" onclick="toggleMultiChip('appearance', 'Thuận tay trái (Lefty)', this)">🤚 Tay trái</span>
-            <span class="badge-opt" onclick="toggleMultiChip('appearance', 'Dáng cao (>1m75)', this)">📏 Dáng cao</span>
-            <span class="badge-opt" onclick="toggleMultiChip('appearance', 'Dáng đậm / Thể hình chắc', this)">💪 Thể hình đậm</span>
-            <span class="badge-opt" onclick="toggleMultiChip('appearance', 'Tóc buộc cao / Tóc ngắn', this)">💇 Kiểu tóc đặc trưng</span>
-          </div>
-
-          <input type="text" id="athlete_visual_desc" class="form-control" style="font-size:12px; border-color:#475569;" value="Áo Trắng / Quần Đen • Thuận tay phải" placeholder="Mô tả tự động điền từ các nút trên (có thể sửa thêm)...">
-        </div>
-
-        <div class="form-group grid-2">
-          <div>
-            <label id="tierSelectLabel">Hạng Dự Kiến Đăng Ký Giải (Đối soát vượt trình):</label>
-            <select id="player_tier" class="form-control">
-              <option value="beginner">Newbie Nam (Trần ≤ 2.50 TPR • VTF 635)</option>
-              <option value="social">Trung bình / Khá Nam (Trần ≤ 3.00 TPR • VTF 725)</option>
-              <option value="intermediate" selected>Nâng cao / Trình cao (Trần ≤ 3.40 TPR • VTF 825)</option>
-              <option value="semi_pro">Bán chuyên / Tuyển tỉnh (Trần ≤ 3.80 TPR • VTF 950)</option>
-              <option value="pro">Chuyên nghiệp VN / Pro (Không giới hạn trần)</option>
-            </select>
-          </div>
-          <div>
-            <label>Thành Tích Giải Đấu Xác Thực (Thắng / Tổng trận):</label>
-            <div style="display:flex; gap:6px;">
-              <input type="number" id="match_wins" class="form-control" min="0" value="0" placeholder="Thắng">
-              <input type="number" id="total_matches" class="form-control" min="0" value="0" placeholder="Tổng trận">
-            </div>
-          </div>
-        </div>
-
-        <button type="button" class="btn-submit" id="btnSubmit" onclick="runTennisAiAudit()">
-          🎾 KIỂM ĐỊNH ĐỘC LẬP RATING TPR & CẤP THẺ TENN-ID
-        </button>
-      </div>
-    </div>
-
-    <!-- HỘP TRẠNG THÁI XỬ LÝ AI -->
-    <div class="status-box" id="statusBox">
-      <i id="statusIcon" class="fa-solid fa-spinner fa-spin" style="color:var(--accent-gold); font-size:24px; margin-bottom:10px;"></i>
-      <div id="statusText" style="font-weight:700; color:#fff;">AI đang khởi tạo mô hình động học khớp xương Tennis...</div>
-      <div id="statusSubText" style="font-size:11px; color:var(--text-muted); margin-top:4px;">Đo độc lập góc xoay vai (Unit Turn), vận tốc vung vợt & chân trụ</div>
-    </div>
-
-    <!-- THẺ PASSPORT TENNIS ĐƯỢC CẤP -->
-    <div class="passport-card" id="passportCard">
-      <div class="passport-header">
+      <div class="score-hero">
         <div>
-          <span id="resTrustBadge" class="badge-certified tick-badge-blue">🔵 TICK XANH • AI TENNIS VERIFIED</span>
-          <div id="resTrustDesc" style="font-size:10px; color:#cbd5e1; margin-top:4px; font-weight:600;">
-            Xác thực động học Tennis AI • Đạt ≥ 5 trận giải hoặc Mod duyệt sẽ lên Tick Vàng
+          <span class="main-tpr" id="resTprScore">2.90 TPR</span>
+          <span class="sub-pill pill-vtf" id="resVtfBadge">VTF 705</span>
+          <span class="sub-pill pill-ntrp" id="resNtrpBadge">NTRP 3.5 • UTR 5.4</span>
+          <div id="resFloorText" style="font-size:12px;color:#a3e635;font-weight:700;margin-top:8px;">
+            🛡️ Khóa sàn chống rửa điểm: 2.75 TPR (VTF 670) • Hiệu lực 90 ngày
           </div>
-          <div style="display:flex; align-items:center; margin-top:6px; flex-wrap:wrap; gap:4px;">
-            <h3 style="margin:0; color:var(--accent-gold); font-size:23px;" id="resRating">3.10 TPR</h3>
-            <span class="rating-pill-badge" id="resVtf" style="background:#a3e635; color:#000;">VTF 792</span>
-            <span class="rating-pill-badge" id="resNtrp">NTRP 4.0</span>
-            <span class="rating-pill-badge" id="resUtr" style="background:rgba(56,189,248,0.2); color:#38bdf8; border:1px solid #38bdf8;">UTR 7.2</span>
+          <div id="resEligibilityText" style="font-size:12px;font-weight:700;margin-top:4px;color:#a3e635;">
+            ✅ HỢP LỆ HẠNG ĐẤU
           </div>
-          <div style="font-size:11px; color:#a3e635; font-weight:700; margin-top:4px;" id="resFloorLock">
-            🛡️ Khóa sàn chống rửa điểm: 2.95 TPR (VTF 759) • Hiệu lực 90 ngày
-          </div>
-          <div id="resEligibilityAlert" style="font-size:11px; font-weight:800; margin-top:4px;"></div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:11px; color:var(--text-muted);">PHÂN HẠNG AI ĐỀ XUẤT</div>
-          <div style="font-weight:bold; font-size:12.5px; color:#fff;" id="resTier">Nâng cao / Trình cao</div>
-          <div style="font-size:10.5px; color:#facc15; font-weight:800; margin-top:4px;" id="resTennIdTag">TENN-0000-000</div>
+          <div style="font-size:11px;color:#94a3b8;font-weight:700;">PHÂN KHÚC TENNIS</div>
+          <div id="resDivisionTitle" style="font-size:15px;font-weight:800;color:#fff;">Trung Bình Khá (VTF 690 – 730)</div>
+          <div id="resPartnerLabel" style="font-size:11px;color:var(--lime);font-weight:700;margin-top:4px;"></div>
         </div>
       </div>
 
-      <div class="three-tier-grid">
-        <div class="tier-pillar" style="border-color:#a3e635;">
-          <div style="font-size:9px; color:#a3e635; font-weight:800;">📈 ĐIỂM TPR</div>
-          <div style="font-size:18px; font-weight:800; color:#a3e635; margin-top:2px;" id="resMaxScore">3.10</div>
+      <div class="grid-3" style="margin-bottom:10px;">
+        <div class="stat-box">
+          <div class="stat-val" id="resMaxScore">2.90</div>
+          <div class="stat-lbl">📈 ĐIỂM MAX</div>
         </div>
-        <div class="tier-pillar" style="border-color:#facc15;">
-          <div style="font-size:9px; color:#facc15; font-weight:800;">🔒 SÀN MIN</div>
-          <div style="font-size:18px; font-weight:800; color:#facc15; margin-top:2px;" id="resMinScore">2.95</div>
+        <div class="stat-box">
+          <div class="stat-val" style="color:#facc15;" id="resMinScore">2.75</div>
+          <div class="stat-lbl">🔒 ĐIỂM MIN (SÀN)</div>
         </div>
-        <div class="tier-pillar" style="border-color:#38bdf8;">
-          <div style="font-size:9px; color:#38bdf8; font-weight:800;">🇻🇳 ĐIỂM VTF</div>
-          <div style="font-size:18px; font-weight:800; color:#38bdf8; margin-top:2px;" id="resVtfBig">792</div>
-        </div>
-      </div>
-
-      <!-- 4 CHỈ SỐ SINH HỌC CHUYÊN SÂU TENNIS -->
-      <div class="score-grid" style="grid-template-columns: repeat(4, 1fr);">
-        <div class="score-item">
-          <div class="score-value" id="resUnitTurn">84/100</div>
-          <div class="score-label">XOAY VAI & MỞ VỢT</div>
-        </div>
-        <div class="score-item">
-          <div class="score-value" id="resSwingSpeed">81/100</div>
-          <div class="score-label">TỐC ĐỘ ĐẦU VỢT</div>
-        </div>
-        <div class="score-item">
-          <div class="score-value" id="resKnee">124.5°</div>
-          <div class="score-label">GÓC CHÂN TRỤ</div>
-        </div>
-        <div class="score-item">
-          <div class="score-value" id="resComposite">76.5/100</div>
-          <div class="score-label">BIOMECHANICS</div>
+        <div class="stat-box">
+          <div class="stat-val" style="color:#a3e635;" id="resCurScore">2.90</div>
+          <div class="stat-lbl">⚡ HIỆN TẠI</div>
         </div>
       </div>
 
-      <div class="target-box">
-        <strong style="color:var(--accent-gold);">🎯 HỒ SƠ ĐỊNH DANH & PHÂN TÍCH ĐỘNG HỌC TENNIS:</strong>
-        <div id="resAthleteSummary" style="color:#fff; margin-top:3px;">---</div>
-        <div id="resTechNote" style="color:#94a3b8; font-size:10.5px; margin-top:4px;">---</div>
+      <div class="grid-3">
+        <div class="stat-box">
+          <div class="stat-val" id="resUnitTurn">58.4°</div>
+          <div class="stat-lbl">XOAY VAI (UNIT TURN)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="resSwingVel">84.2</div>
+          <div class="stat-lbl">TỐC ĐỘ ĐẦU VỢT</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="resBioScore">62.5/100</div>
+          <div class="stat-lbl">ĐIỂM BIOMECHANICS</div>
+        </div>
       </div>
 
-      <div class="qr-section">
-        <div class="qr-container" id="passportQrCode"></div>
-        <div style="font-size:11px; line-height:1.5; color:#cbd5e1;">
-          <div style="color:var(--accent-gold); font-weight:800; font-size:12px; margin-bottom:3px;">
-            🪪 CHỨNG THỰC ĐIỆN TỬ TENN-ID SHA-256
+      <div class="athlete-meta-box">
+        <div style="font-size:11px;font-weight:800;color:var(--lime);margin-bottom:3px;">🎯 NHẬN DIỆN VẬN ĐỘNG VIÊN:</div>
+        <div id="resAthleteName" style="font-weight:800;font-size:15px;color:#fff;"></div>
+        <div id="resAthleteDesc" style="color:#cbd5e1;font-size:12px;"></div>
+      </div>
+
+      <div class="qr-footer">
+        <div id="passportQrCode"></div>
+        <div>
+          <div id="resTennId" style="font-size:15px;font-weight:900;color:var(--lime);">TENN-ID: TENN-0000-000000</div>
+          <div style="font-size:12px;color:#cbd5e1;line-height:1.45;margin-top:3px;">
+            Chữ ký số niêm phong kiểm định TVR (Tennis Verified Rating) & đồng bộ Progress Timeline. Quét mã QR để đối soát thực địa tại giải.
           </div>
-          <div>• Mã định danh: <strong id="resShaShort" style="color:#a3e635;">---</strong></div>
-          <div>• Chữ ký niêm phong: <strong id="resSealSig" style="color:#38bdf8;">---</strong></div>
-          <div>• Đơn vị cấp: <strong id="resPartnerName" style="color:#fff;">TPR Official</strong> (<span id="resIssuedDate">---</span>)</div>
-          <div style="font-size:10px; color:#94a3b8; margin-top:3px;">Quét mã QR để đối soát hồ sơ, khóa sàn & video highlight trên Progress Timeline.</div>
         </div>
       </div>
     </div>
 
-    <!-- NÚT TẢI ẢNH THẺ & CHẤM LẠI -->
-    <div class="passport-actions" id="passportActions">
-      <button type="button" class="btn-submit" style="flex:1; margin-top:0; background:linear-gradient(135deg,#facc15,#eab308); color:#000;" onclick="downloadPassportImage()">
-        📸 TẢI ẢNH THẺ PASSPORT (.PNG)
-      </button>
-      <a href="/timeline" class="btn-submit" style="flex:1; margin-top:0; background:linear-gradient(135deg,#059669,#0284c7); text-align:center;">
-        📈 XEM BIỂU ĐỒ TIẾN ĐỘ
-      </a>
-      <button type="button" class="btn-submit" style="flex:1; margin-top:0; background:#334155;" onclick="resetAuditForm()">
-        🔄 CHẤM VĐV KHÁC
-      </button>
+    <div id="passportActions" style="display:none;gap:10px;margin-top:12px;">
+      <button type="button" class="btn btn-lime" style="flex:1;" onclick="downloadPassportPng()">📸 Tải Ảnh Thẻ Passport</button>
+      <a id="timelineLinkBtn" href="/timeline" class="btn btn-blue" style="flex:1;text-decoration:none;">📈 Xem Biểu Đồ Tiến Độ</a>
     </div>
-
   </div>
-
-  <!-- Phần tử ẩn phục vụ trích xuất khung hình video -->
-  <video id="hiddenProcessVideo" playsinline muted style="display:none;"></video>
-  <canvas id="hiddenProcessCanvas" style="display:none;"></canvas>
+</div>
+<div id="toast" class="toast"></div>
 
 <script>
-  const GOOGLE_SCRIPT_BACKEND = 'https://script.google.com/macros/s/AKfycbxgBJiIWDho6w__NFXlSCtqw5eREbERk39joznTlAP6hW4Bb3tVgSvc6KYezID7c8Wc/exec';
+  const GAS_SYNC_URL = "https://script.google.com/macros/s/AKfycbz-placeholder-tvr-sync/exec";
+  let auditMode = "SELF";
+  let activePartnerCode = "";
+  let html5QrScanner = null;
+  let qrScannerRunning = false;
 
-  let currentLang = 'vi';
-  let activePartnerCode = '';
-  let selectedGender = 'Nam';
-  let selectedCourtPos = 'near_right';
-  let selectedShirt = 'Áo Trắng / Quần Đen • Thuận tay phải';
-  let currentVideoMode = 'file';
-  let selectedVideoFile = null;
-
-  let visualProfile = {
-    shirt: 'Áo Trắng / Quần Đen',
-    accessories: [],
-    appearance: ['Thuận tay phải']
+  const selectedValues = {
+    gender: "Nam",
+    handedness: "Tay Phải",
+    court_pos: "Sân Gần - Baseline"
   };
 
-  function syncVisualDescInput() {
-    const parts = [visualProfile.shirt];
-    if (visualProfile.accessories.length > 0) {
-      parts.push('Phụ kiện: ' + visualProfile.accessories.join(', '));
-    }
-    if (visualProfile.appearance.length > 0) {
-      parts.push(visualProfile.appearance.join(', '));
-    }
-    const summary = parts.filter(Boolean).join(' • ');
-    selectedShirt = summary;
-    const inputEl = document.getElementById('athlete_visual_desc');
-    if (inputEl) inputEl.value = summary;
-  }
-
-  window.toggleIdentityChip = function(category, value, el) {
-    document.querySelectorAll('#group-shirt .badge-opt').forEach(b => b.classList.remove('active'));
-    el.classList.add('active');
-    visualProfile.shirt = value;
-    syncVisualDescInput();
-  };
-
-  window.toggleMultiChip = function(category, value, el) {
-    el.classList.toggle('active');
-    const list = visualProfile[category];
-    const idx = list.indexOf(value);
-    if (idx > -1) list.splice(idx, 1);
-    else list.push(value);
-    syncVisualDescInput();
-  };
-
-  window.autoFillDefaultOutfit = function() {
-    document.querySelectorAll('#group-shirt .badge-opt, #group-accessories .badge-opt, #group-appearance .badge-opt')
-      .forEach(b => b.classList.remove('active'));
-
-    if (selectedGender === 'Nữ') {
-      visualProfile.shirt = 'Váy Tennis Trắng/Xanh';
-      visualProfile.accessories = ['Đội Mũ Lưỡi Trai / Visor', 'Đeo Băng Cổ Tay'];
-      visualProfile.appearance = ['Thuận tay phải', 'Tóc buộc cao / Tóc ngắn'];
-    } else {
-      visualProfile.shirt = 'Áo Trắng / Quần Đen';
-      visualProfile.accessories = ['Đội Mũ Lưỡi Trai / Visor', 'Đeo Băng Cổ Tay'];
-      visualProfile.appearance = ['Thuận tay phải', 'Dáng cao (>1m75)'];
-    }
-
-    document.querySelectorAll('#group-shirt .badge-opt, #group-accessories .badge-opt, #group-appearance .badge-opt').forEach(chip => {
-      const fnAttr = chip.getAttribute('onclick') || '';
-      if (fnAttr.includes(visualProfile.shirt) ||
-          visualProfile.accessories.some(a => fnAttr.includes(a)) ||
-          visualProfile.appearance.some(ap => fnAttr.includes(ap))) {
-        chip.classList.add('active');
-      }
+  document.querySelectorAll(".pill-group").forEach(group => {
+    const key = group.dataset.group;
+    group.querySelectorAll(".pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        group.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        selectedValues[key] = pill.dataset.val;
+      });
     });
-
-    syncVisualDescInput();
-    showToast('⚡ Đã tự điền cấu hình đồng phục & phụ kiện mẫu!');
-  };
-
-  function showToast(msg, isError = false) {
-    const el = document.getElementById('toast-msg');
-    el.innerText = msg;
-    el.style.background = isError ? '#ef4444' : '#16a34a';
-    el.style.display = 'block';
-    clearTimeout(window._tTimer);
-    window._tTimer = setTimeout(() => { el.style.display = 'none'; }, 4200);
-  }
-
-  window.toggleLanguage = function() {
-    currentLang = currentLang === 'vi' ? 'en' : 'vi';
-    document.getElementById('langBtn').innerText = currentLang === 'vi' ? '🌐 EN / VI' : '🌐 VI / EN';
-    document.querySelectorAll('[data-vi]').forEach(el => {
-      const txt = el.getAttribute(`data-${currentLang}`);
-      if (txt) el.innerHTML = txt;
-    });
-  };
-
-  async function hashCitizenIdSHA256(cccd) {
-    const salted = `TPR_VN_2026_${cccd.trim()}`;
-    const buffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salted));
-    return Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    try {
-      const savedPartner = sessionStorage.getItem('tpr_active_partner');
-      if (savedPartner) {
-        activePartnerCode = savedPartner;
-        unlockAuditSystem(savedPartner);
-      }
-    } catch (e) {}
   });
 
-  function unlockAuditSystem(code) {
-    document.getElementById('accessGateCard').style.display = 'none';
-    document.getElementById('formCard').style.display = 'block';
-    document.getElementById('activePartnerBadge').innerText = `✔ BTC: ${code}`;
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.innerText = msg;
+    t.style.display = "block";
+    setTimeout(() => { t.style.display = "none"; }, 3500);
   }
 
-  window.verifyPartnerAccessCode = async function() {
-    const code = document.getElementById('accessCodeInput').value.trim().toUpperCase();
-    const errEl = document.getElementById('accessErrorMsg');
-    if (!code) {
-      errEl.innerText = '⚠️ Vui lòng nhập Mã Giải Đấu (Access Code)!';
-      errEl.style.display = 'block';
+  function unlockWithPartnerCode() {
+    const code = document.getElementById("accessCodeInput").value.trim().toUpperCase();
+    if (code.length < 4) {
+      showToast("⚠️ Vui lòng nhập mã giải đấu / đối tác hợp lệ!");
       return;
     }
-
-    const btn = document.getElementById('btnVerifyCode');
-    btn.innerText = '⏳ ĐANG KIỂM TRA MÃ...';
-    btn.disabled = true;
-    errEl.style.display = 'none';
-
-    try {
-      if (code === 'TPR2026' || code === 'DEMO' || code === 'DALAT2026') {
-        activePartnerCode = code;
-        sessionStorage.setItem('tpr_active_partner', code);
-        unlockAuditSystem(code);
-        showToast('🔓 Đã mở khóa hệ thống chấm trình TPR!');
-        return;
-      }
-
-      const res = await fetch(`${GOOGLE_SCRIPT_BACKEND}?action=verifyPartnerCode&code=${encodeURIComponent(code)}`);
-      const data = await res.json();
-
-      btn.innerText = '🔓 MỞ KHÓA HỆ THỐNG TPR';
-      btn.disabled = false;
-
-      if (data && data.success && data.valid) {
-        activePartnerCode = code;
-        sessionStorage.setItem('tpr_active_partner', code);
-        unlockAuditSystem(code);
-        showToast(`🔓 Xác thực thành công! Còn lại ${data.remainingQuota || 'nhiều'} lượt chấm AI.`);
-      } else {
-        errEl.innerText = (data && data.message) || '❌ Mã truy cập không hợp lệ hoặc đã hết lượt chấm AI!';
-        errEl.style.display = 'block';
-      }
-    } catch (e) {
-      btn.innerText = '🔓 MỞ KHÓA HỆ THỐNG TPR';
-      btn.disabled = false;
-      errEl.innerText = '❌ Lỗi kết nối máy chủ xác thực!';
-      errEl.style.display = 'block';
-    }
-  };
-
-  window.selectGenderForAi = function(gender, el) {
-    selectedGender = gender;
-    document.querySelectorAll('#group-gender .badge-opt').forEach(b => b.classList.remove('active'));
-    el.classList.add('active');
-
-    const label = document.getElementById('tierSelectLabel');
-    const select = document.getElementById('player_tier');
-    if (gender === 'Nữ') {
-      label.innerText = 'Hạng Dự Kiến Đăng Ký Giải (Chuẩn Nữ - Đối soát vượt trình):';
-      select.innerHTML = `
-        <option value="beginner">Newbie Nữ (Trần ≤ 2.25 TPR • VTF 585)</option>
-        <option value="social" selected>Trung bình / Khá Nữ (Trần ≤ 2.75 TPR • VTF 665)</option>
-        <option value="intermediate">Nâng cao / Trình cao Nữ (Trần ≤ 3.15 TPR • VTF 750)</option>
-        <option value="semi_pro">Bán chuyên / Tuyển tỉnh Nữ (Trần ≤ 3.55 TPR • VTF 850)</option>
-        <option value="pro">Chuyên nghiệp VN / Pro Nữ (Không giới hạn trần)</option>
-      `;
-    } else {
-      label.innerText = 'Hạng Dự Kiến Đăng Ký Giải (Chuẩn Nam - Đối soát vượt trình):';
-      select.innerHTML = `
-        <option value="beginner">Newbie Nam (Trần ≤ 2.50 TPR • VTF 635)</option>
-        <option value="social">Trung bình / Khá Nam (Trần ≤ 3.00 TPR • VTF 725)</option>
-        <option value="intermediate" selected>Nâng cao / Trình cao (Trần ≤ 3.40 TPR • VTF 825)</option>
-        <option value="semi_pro">Bán chuyên / Tuyển tỉnh (Trần ≤ 3.80 TPR • VTF 950)</option>
-        <option value="pro">Chuyên nghiệp VN / Pro (Không giới hạn trần)</option>
-      `;
-    }
-  };
-
-  window.selectBadge = function(groupId, el, val) {
-    document.querySelectorAll(`#${groupId} .badge-opt`).forEach(b => b.classList.remove('active'));
-    el.classList.add('active');
-    if (groupId === 'group-court-pos') selectedCourtPos = val;
-  };
-
-  window.switchVideoMode = function(mode) {
-    currentVideoMode = mode;
-    document.getElementById('tabFile').classList.toggle('active', mode === 'file');
-    document.getElementById('tabUrl').classList.toggle('active', mode === 'url');
-    document.getElementById('videoFileContainer').style.display = mode === 'file' ? 'block' : 'none';
-    document.getElementById('videoUrlContainer').style.display = mode === 'url' ? 'block' : 'none';
-  };
-
-  window.handleFileSelect = function(input) {
-    if (input.files && input.files[0]) {
-      selectedVideoFile = input.files[0];
-      const sizeMb = (selectedVideoFile.size / (1024 * 1024)).toFixed(1);
-      document.getElementById('fileNameDisplay').innerHTML = `✅ Đã chọn: <strong style="color:#a3e635;">${selectedVideoFile.name}</strong> (${sizeMb} MB)`;
-    }
-  };
-
-  function calculateJointAngle(a, b, c) {
-    const radians = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x);
-    let angle = Math.abs((radians * 180.0) / Math.PI);
-    if (angle > 180.0) angle = 360.0 - angle;
-    return angle;
+    auditMode = "BTC";
+    activePartnerCode = code;
+    document.getElementById("accessGateCard").style.display = "none";
+    document.getElementById("mainFormWrapper").style.display = "block";
+    showToast(`✅ Đã mở khóa cổng BTC (${code})`);
   }
 
-  /**
-   * THUẬT TOÁN ĐO ĐỘNG HỌC TENNIS ĐỘC LẬP V2.0 (SCALE-INVARIANT)
-   * 1. Unit Turn & Racket Prep: Biên độ khuỷu tay + độ thu hẹp góc xoay vai ngang
-   * 2. Swing Velocity: Vận tốc cổ tay chuẩn hóa theo chiều dài thân trên (torsoLen)
-   * 3. Kinetic Chain & Knee Load: Góc chùng gối chân trụ (trái cho tay phải, phải cho tay trái)
-   */
-  async function analyzeVideoWithMediaPipe(file) {
-    return new Promise((resolve) => {
-      const video = document.getElementById('hiddenProcessVideo');
-      const canvas = document.getElementById('hiddenProcessCanvas');
-      const ctx = canvas.getContext('2d');
-      const objectUrl = URL.createObjectURL(file);
+  function unlockSelfTestMode() {
+    auditMode = "SELF";
+    activePartnerCode = "SELF-AUDIT";
+    document.getElementById("accessGateCard").style.display = "none";
+    document.getElementById("mainFormWrapper").style.display = "block";
+    showToast("👤 Đã mở chế độ VĐV Tự Test Miễn Phí");
+  }
 
-      video.src = objectUrl;
-      video.onloadedmetadata = async () => {
-        try {
-          const duration = Math.min(video.duration || 10, 45);
-          const scale = Math.min(1, 512 / (video.videoWidth || 512));
-          canvas.width = Math.round((video.videoWidth || 512) * scale);
-          canvas.height = Math.round((video.videoHeight || 384) * scale);
+  function parseCccdQrPayload(rawText) {
+    const parts = rawText.split("|");
+    if (parts.length < 5 || !/^\d{12}$/.test(parts[0].trim())) return false;
+    const cccd = parts[0].trim();
+    const fullName = parts[2].trim();
+    const dobRaw = parts[3].trim();
+    const genderRaw = parts[4].trim();
 
-          const elbowAngles = [];
-          const kneeAngles = [];
-          const wristVelocities = [];
-          const shoulderTurnRatios = [];
-          let prevWristNorm = null;
-          let prevSampleTime = null;
-          let detectedFrames = 0;
-          let tooFarFrames = 0;
-          let badLightFrames = 0;
+    document.getElementById("cccdInput").value = cccd;
+    if (fullName) document.getElementById("athleteName").value = fullName;
 
-          if (typeof Pose === 'undefined') {
-            URL.revokeObjectURL(objectUrl);
-            resolve({ error: 'Thư viện AI Vision chưa tải xong. Vui lòng kiểm tra kết nối mạng và thử lại!' });
-            return;
+    if (dobRaw.length === 8) {
+      const birthYear = parseInt(dobRaw.slice(4, 8), 10);
+      const age = new Date().getFullYear() - birthYear;
+      const ageGroup = age < 35 ? "U35" : (age < 45 ? "35–44" : "45+");
+      document.getElementById("birthYearInput").value = `${birthYear} (Nhóm ${ageGroup})`;
+    }
+
+    selectedValues.gender = genderRaw.toLowerCase().includes("nữ") ? "Nữ" : "Nam";
+    document.querySelectorAll('.pill-group[data-group="gender"] .pill').forEach(p => {
+      p.classList.toggle("active", p.dataset.val === selectedValues.gender);
+    });
+
+    const st = document.getElementById("qrScanStatus");
+    st.style.display = "block";
+    st.innerText = `✅ Đã đọc thẻ CCCD: ${fullName} • ${selectedValues.gender} • Đã khóa TENN-ID`;
+    showToast(`🪪 Đã tự điền thông tin của ${fullName}!`);
+    return true;
+  }
+
+  async function toggleCameraQrScanner() {
+    const box = document.getElementById("qrReaderBox");
+    if (qrScannerRunning && html5QrScanner) {
+      await html5QrScanner.stop();
+      qrScannerRunning = false;
+      box.style.display = "none";
+      return;
+    }
+    box.style.display = "block";
+    html5QrScanner = new Html5Qrcode("qrReaderBox");
+    try {
+      qrScannerRunning = true;
+      await html5QrScanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        async (decodedText) => {
+          if (parseCccdQrPayload(decodedText)) {
+            await html5QrScanner.stop();
+            qrScannerRunning = false;
+            box.style.display = "none";
           }
-
-          const pose = new Pose({
-            locateFile: (f) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${f}`
-          });
-          pose.setOptions({
-            modelComplexity: 1,
-            smoothLandmarks: true,
-            minDetectionConfidence: 0.45,
-            minTrackingConfidence: 0.45
-          });
-
-          const isLefty = visualProfile.appearance.includes('Thuận tay trái (Lefty)');
-
-          pose.onResults((results) => {
-            if (!results.poseLandmarks) return;
-            const lm = results.poseLandmarks;
-
-            // 1. Khóa mục tiêu theo vị trí sân đã chọn
-            const hipX = (lm[23].x + lm[24].x) / 2;
-            const hipY = (lm[23].y + lm[24].y) / 2;
-            const isRightSide = hipX >= 0.5;
-            if ((selectedCourtPos.endsWith('right') && !isRightSide) ||
-                (selectedCourtPos.endsWith('left') && isRightSide)) {
-              return;
-            }
-
-            // 2. VIDEO QUALITY GATE: Kiểm tra chiều cao khung xương >= 18% chiều cao khung hình
-            const headY = Math.min(lm[0].y, lm[11].y, lm[12].y);
-            const footY = Math.max(lm[27].y, lm[28].y, hipY);
-            const skeletonHeightRatio = Math.abs(footY - headY);
-            const shY = (lm[11].y + lm[12].y) / 2;
-            const torsoLen = Math.abs(hipY - shY);
-
-            if (skeletonHeightRatio < 0.09 || torsoLen < 0.06) {
-              tooFarFrames++;
-              return;
-            }
-
-            detectedFrames++;
-
-            // 3. Đo góc khuỷu tay thuận & vận tốc đầu vợt chuẩn hóa (Scale-Invariant)
-            const sIdx = isLefty ? 11 : 12;
-            const eIdx = isLefty ? 13 : 14;
-            const wIdx = isLefty ? 15 : 16;
-
-            if (lm[sIdx].visibility > 0.45 && lm[eIdx].visibility > 0.45 && lm[wIdx].visibility > 0.45) {
-              elbowAngles.push(calculateJointAngle(lm[sIdx], lm[eIdx], lm[wIdx]));
-
-              const curWrist = { x: lm[wIdx].x / torsoLen, y: lm[wIdx].y / torsoLen };
-              if (prevWristNorm && prevSampleTime !== null) {
-                const dt = Math.max(0.15, video.currentTime - prevSampleTime);
-                const vel = Math.hypot(curWrist.x - prevWristNorm.x, curWrist.y - prevWristNorm.y) / dt;
-                if (vel < 15) wristVelocities.push(vel);
-              }
-              prevWristNorm = curWrist;
-              prevSampleTime = video.currentTime;
-            }
-
-            // 4. Đo góc xoay vai (Unit Turn): tỷ lệ chiều rộng vai ngang so với chiều dài thân trên
-            if (lm[11].visibility > 0.45 && lm[12].visibility > 0.45) {
-              const shoulderSpan = Math.abs(lm[11].x - lm[12].x) / torsoLen;
-              shoulderTurnRatios.push(shoulderSpan);
-            }
-
-            // 5. Đo góc chùng gối chân trụ (Tay phải -> chân trụ trái 23-25-27; Tay trái -> chân trụ phải 24-26-28)
-            const hK = isLefty ? 24 : 23;
-            const kK = isLefty ? 26 : 25;
-            const aK = isLefty ? 28 : 27;
-            if (lm[hK].visibility > 0.45 && lm[kK].visibility > 0.45 && lm[aK].visibility > 0.45) {
-              kneeAngles.push(calculateJointAngle(lm[hK], lm[kK], lm[aK]));
-            }
-          });
-
-          const totalSamples = 24;
-          const step = Math.max(0.35, duration / totalSamples);
-
-          for (let t = 0.2; t < duration; t += step) {
-            document.getElementById('statusText').innerText = `🤖 AI đang quét động học Tennis: ${Math.min(100, Math.round((t / duration) * 100))}%...`;
-            await new Promise((resSeek) => {
-              video.currentTime = t;
-              video.onseeked = () => resSeek();
-              setTimeout(resSeek, 450);
-            });
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const framePixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-            let lumaSum = 0;
-            for (let p = 0; p < framePixels.length; p += 16) {
-              lumaSum += 0.299 * framePixels[p] + 0.587 * framePixels[p + 1] + 0.114 * framePixels[p + 2];
-            }
-            const avgLuma = lumaSum / (framePixels.length / 16);
-            if (avgLuma < 32 || avgLuma > 238) {
-              badLightFrames++;
-              continue;
-            }
-            await pose.send({ image: canvas });
-          }
-
-          pose.close();
-          URL.revokeObjectURL(objectUrl);
-
-          // VIDEO QUALITY GATE: Chặn video thiếu người, quá mờ, ngược sáng hoặc VĐV đứng quá xa (<18% khung hình)
-          if (detectedFrames < 6 || elbowAngles.length < 4) {
-            let reason = 'Không phát hiện đủ khớp xương VĐV đánh bóng hợp lệ (cần tối thiểu 6 khung hình rõ toàn thân).';
-            if (tooFarFrames >= 4) {
-              reason = 'VĐV đứng quá xa máy quay (chiều cao khung xương < 9% khung hình).';
-            } else if (badLightFrames >= 8) {
-              reason = 'Video quá tối hoặc quay ngược sáng gắt khiến AI không thể định vị khớp.';
-            }
-            resolve({
-              error: `🚫 TỪ CHỐI CẤP TICK XANH (VIDEO QUALITY GATE): ${reason} Vui lòng đặt Tripod sau vạch cuối sân góc 45°, quay ngang 16:9 rõ nét và thử lại!`
-            });
-            return;
-          }
-
-          const minElbow = Math.round(Math.min(...elbowAngles));
-          const maxElbow = Math.round(Math.max(...elbowAngles));
-          const avgKnee = kneeAngles.length > 0
-            ? (kneeAngles.reduce((a, b) => a + b, 0) / kneeAngles.length)
-            : 138.0;
-
-          // Trụ cột 1: Biên độ mở vợt & Xoay vai (Unit Turn + Racket Prep: 0 - 100)
-          const swingAmplitude = Math.min(100, Math.max(30, (maxElbow - minElbow) * 1.15));
-          const minShoulderRatio = shoulderTurnRatios.length > 0 ? Math.min(...shoulderTurnRatios) : 0.55;
-          const unitTurnScore = Math.min(100, Math.max(35, (1.12 - minShoulderRatio) * 112));
-          const racketPrepScore = Math.round(swingAmplitude * 0.50 + unitTurnScore * 0.50);
-
-          // Trụ cột 2: Tốc độ đầu vợt chuẩn hóa (Peak Swing Velocity: 0 - 100)
-          const topVelocities = [...wristVelocities].sort((a, b) => b - a).slice(0, Math.max(1, Math.floor(wristVelocities.length / 3)));
-          const peakVel = topVelocities.length > 0 ? topVelocities.reduce((a, b) => a + b, 0) / topVelocities.length : 1.4;
-          const swingSpeedScore = Math.round(Math.min(100, Math.max(30, ((peakVel - 0.75) / 3.85) * 100)));
-
-          // Trụ cột 3: Tải trọng gối chân trụ (Knee Load & Kinetic Chain: 0 - 100)
-          const kneeLoadScore = Math.round(Math.min(100, Math.max(35, 100 - Math.abs(125 - avgKnee) * 1.45)));
-
-          // Tổng hợp điểm Biomechanics (0 - 100)
-          const composite = Math.min(97, Math.max(38,
-            racketPrepScore * 0.35 + swingSpeedScore * 0.35 + kneeLoadScore * 0.30
-          ));
-
-          resolve({
-            elbowRange: `${minElbow}°–${maxElbow}°`,
-            kneeAngle: `${avgKnee.toFixed(1)}°`,
-            racketPrepScore,
-            swingSpeedScore,
-            kneeLoadScore,
-            compositeScore: parseFloat(composite.toFixed(1)),
-            detectedFrames
-          });
-        } catch (err) {
-          URL.revokeObjectURL(objectUrl);
-          resolve({ error: 'Lỗi phân tích khung hình video. Vui lòng thử lại với tệp MP4 chuẩn!' });
         }
+      );
+    } catch (err) {
+      qrScannerRunning = false;
+      box.style.display = "none";
+      showToast("⚠️ Không mở được camera. Hãy dùng nút 'Chọn Ảnh Thẻ CCCD' bên cạnh!");
+    }
+  }
+
+  async function scanCccdFromImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const tempScanner = new Html5Qrcode("qrReaderBox");
+    try {
+      const decodedText = await tempScanner.scanFile(file, true);
+      if (!parseCccdQrPayload(decodedText)) {
+        showToast("⚠️ Ảnh không chứa mã QR CCCD chuẩn Bộ Công An.");
+      }
+    } catch (e) {
+      showToast("⚠️ Không quét được mã QR trong ảnh. Hãy chụp rõ góc trên bên phải mặt trước CCCD!");
+    }
+  }
+
+  function handleVideoSelect(e) {
+    const f = e.target.files[0];
+    if (f) {
+      document.getElementById("videoFileName").innerText = `✅ Đã chọn: ${f.name} (${(f.size / (1024*1024)).toFixed(1)} MB)`;
+    }
+  }
+
+  async function sha256Hex(str) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function calcAngle(a, b, c) {
+    const ab = Math.hypot(b.x - a.x, b.y - a.y);
+    const bc = Math.hypot(b.x - c.x, b.y - c.y);
+    const ac = Math.hypot(c.x - a.x, c.y - a.y);
+    const cosVal = Math.max(-1, Math.min(1, (ab*ab + bc*bc - ac*ac) / (2 * ab * bc + 1e-6)));
+    return (Math.acos(cosVal) * 180) / Math.PI;
+  }
+
+  async function analyzeLocalTennisVideo(file) {
+    return new Promise((resolve, reject) => {
+      const video = document.createElement("video");
+      video.muted = true;
+      video.playsInline = true;
+      video.src = URL.createObjectURL(file);
+
+      video.onloadedmetadata = async () => {
+        const duration = video.duration || 10;
+        const canvas = document.createElement("canvas");
+        canvas.width = 640;
+        canvas.height = Math.round(640 * (video.videoHeight / (video.videoWidth || 1280))) || 360;
+        const ctx = canvas.getContext("2d");
+
+        const pose = new Pose({
+          locateFile: (f) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${f}`
+        });
+        pose.setOptions({
+          modelComplexity: 1,
+          smoothLandmarks: false,
+          minDetectionConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        });
+
+        let latestLandmarks = null;
+        pose.onResults((res) => { latestLandmarks = res.poseLandmarks || null; });
+
+        const sampleCount = 32;
+        let detectedFrames = 0;
+        const skeletonHeights = [];
+        const unitTurns = [];
+        const swingVels = [];
+        const kneeLoads = [];
+
+        for (let i = 0; i < sampleCount; i++) {
+          const targetTime = Math.min(duration - 0.1, (duration / (sampleCount + 1)) * (i + 1));
+          await new Promise((r) => {
+            let done = false;
+            const finish = () => { if (!done) { done = true; requestAnimationFrame(() => r()); } };
+            video.onseeked = finish;
+            video.currentTime = targetTime;
+            setTimeout(finish, 1200);
+          });
+
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          latestLandmarks = null;
+          await pose.send({ image: canvas });
+
+          if (latestLandmarks && latestLandmarks[11] && latestLandmarks[27]) {
+            detectedFrames++;
+            const skeletonHeightRatio = Math.abs(latestLandmarks[27].y - latestLandmarks[0].y);
+            skeletonHeights.push(skeletonHeightRatio);
+
+            const shoulderSpan = Math.abs(latestLandmarks[12].x - latestLandmarks[11].x);
+            const torsoH = Math.abs(latestLandmarks[23].y - latestLandmarks[11].y) + 1e-4;
+            const turnAngle = Math.max(25, Math.min(85, 90 - (shoulderSpan / torsoH) * 55));
+
+            const wrist = selectedValues.handedness === "Tay Trái" ? latestLandmarks[15] : latestLandmarks[16];
+            const shoulder = selectedValues.handedness === "Tay Trái" ? latestLandmarks[11] : latestLandmarks[12];
+            const extension = Math.hypot(wrist.x - shoulder.x, wrist.y - shoulder.y) / torsoH;
+            const velScore = Math.max(45, Math.min(98, extension * 68));
+
+            const rKnee = calcAngle(latestLandmarks[24], latestLandmarks[26], latestLandmarks[28]);
+            const lKnee = calcAngle(latestLandmarks[23], latestLandmarks[25], latestLandmarks[27]);
+            const avgK = (rKnee + lKnee) / 2;
+
+            if (avgK < 165 || turnAngle > 42) {
+              unitTurns.push(turnAngle);
+              swingVels.push(velScore);
+              kneeLoads.push(avgK);
+            }
+          }
+        }
+
+        URL.revokeObjectURL(video.src);
+
+        if (detectedFrames < 6 || unitTurns.length < 4) {
+          reject("🚫 TỪ CHỐI CẤP TICK XANH (VIDEO QUALITY GATE): Không phát hiện đủ khung hình VĐV đánh Tennis hợp lệ (cần tối thiểu 6 khung hình rõ toàn thân). Đặt Tripod sau baseline góc 45° và thử lại!");
+          return;
+        }
+
+        const medianHeight = skeletonHeights.sort((a, b) => a - b)[Math.floor(skeletonHeights.length / 2)];
+        if (medianHeight < 0.09) {
+          reject("🚫 TỪ CHỐI CẤP TICK XANH (VIDEO QUALITY GATE): VĐV đứng quá xa máy quay (chiều cao khung xương < 9% khung hình). Vui lòng đặt Tripod gần vạch baseline hơn!");
+          return;
+        }
+
+        unitTurns.sort((a, b) => a - b);
+        swingVels.sort((a, b) => a - b);
+        kneeLoads.sort((a, b) => a - b);
+
+        const medTurn = unitTurns[Math.floor(unitTurns.length * 0.55)];
+        const medVel = swingVels[Math.floor(swingVels.length * 0.60)];
+        const medKnee = kneeLoads[Math.floor(kneeLoads.length * 0.45)];
+
+        const turnScore = Math.max(40, Math.min(96, (medTurn / 75) * 90));
+        const kneeScore = Math.max(40, Math.min(95, 100 - Math.abs(medKnee - 140) * 1.1));
+        const bioScore = Number((turnScore * 0.35 + medVel * 0.40 + kneeScore * 0.25).toFixed(1));
+
+        resolve({
+          measured: true,
+          unitTurn: Number(medTurn.toFixed(1)),
+          swingVel: Number(medVel.toFixed(1)),
+          bioScore
+        });
       };
-      video.onerror = () => {
-        URL.revokeObjectURL(objectUrl);
-        resolve({ error: 'Không thể đọc định dạng video này trên trình duyệt!' });
-      };
+
+      video.onerror = () => reject("⚠️ Không thể giải mã tệp video. Vui lòng chọn video định dạng MP4 hoặc MOV.");
     });
   }
 
-  function convertTprRatings(tpr) {
-    const vtf = Math.round(550 + Math.max(0, tpr - 2.0) * 220);
-    let ntrp = '3.0';
-    if (tpr >= 3.85) ntrp = '5.5+';
-    else if (tpr >= 3.55) ntrp = '5.0';
-    else if (tpr >= 3.25) ntrp = '4.5';
-    else if (tpr >= 2.95) ntrp = '4.0';
-    else if (tpr >= 2.55) ntrp = '3.5';
-    else if (tpr >= 2.25) ntrp = '3.0';
-    else ntrp = '2.5';
+  function getCachedTvrFromLocal(fKey) {
+    try {
+      const store = JSON.parse(localStorage.getItem("tvr_bio_cache_v3") || "{}");
+      return store[fKey] || null;
+    } catch (e) { return null; }
+  }
 
-    const utr = (2.0 + Math.max(0, tpr - 2.0) * 4.7).toFixed(1);
+  function saveCachedTvrToLocal(fKey, data) {
+    try {
+      const store = JSON.parse(localStorage.getItem("tvr_bio_cache_v3") || "{}");
+      const keys = Object.keys(store);
+      if (keys.length > 50) delete store[keys[0]];
+      store[fKey] = data;
+      localStorage.setItem("tvr_bio_cache_v3", JSON.stringify(store));
+    } catch (e) {}
+  }
+
+  function convertTprToVtfNtrp(tpr) {
+    const vtf = Math.round(580 + (tpr - 2.40) * 250);
+    const ntrp = (2.5 + (tpr - 2.40) * 1.85).toFixed(1);
+    const utr = (2.8 + (tpr - 2.40) * 5.2).toFixed(1);
     return { vtf, ntrp, utr };
   }
 
-  function getRecommendedTennisDivision(tpr, isFemale) {
-    if (isFemale) {
-      if (tpr >= 3.60) return 'Chuyên nghiệp / Pro Nữ (3.60+)';
-      if (tpr >= 3.20) return 'Bán chuyên / Tuyển tỉnh Nữ (3.20–3.55)';
-      if (tpr >= 2.80) return 'Nâng cao / Trình cao Nữ (2.80–3.15)';
-      if (tpr >= 2.30) return 'Trung bình / Khá Nữ (2.30–2.75)';
-      return 'Newbie Nữ (2.10–2.25)';
-    }
-    if (tpr >= 3.85) return 'Chuyên nghiệp / Pro Nam (3.85+)';
-    if (tpr >= 3.45) return 'Bán chuyên / Tuyển tỉnh (3.45–3.80)';
-    if (tpr >= 3.05) return 'Nâng cao / Trình cao (3.05–3.40)';
-    if (tpr >= 2.55) return 'Trung bình / Khá Nam (2.55–3.00)';
-    return 'Newbie Nam (2.00–2.50)';
-  }
+  async function runTvrAudit() {
+    const errBox = document.getElementById("errorBox");
+    const stBox = document.getElementById("statusBox");
+    errBox.style.display = "none";
+    stBox.style.display = "none";
 
-  window.runTennisAiAudit = async function() {
-    const fullName = document.getElementById('vdv_full_name').value.trim();
-    const cccd = document.getElementById('vdv_cccd_id').value.trim();
-    const videoUrl = document.getElementById('video_url').value.trim();
-    const tierVal = document.getElementById('player_tier').value;
-    const wins = parseInt(document.getElementById('match_wins').value) || 0;
-    const totalMatches = parseInt(document.getElementById('total_matches').value) || 0;
-    const visualSummary = document.getElementById('athlete_visual_desc').value.trim() || selectedShirt;
+    const name = document.getElementById("athleteName").value.trim();
+    const cccd = document.getElementById("cccdInput").value.trim();
+    const phone = document.getElementById("phoneInput").value.trim();
+    const birthYear = document.getElementById("birthYearInput").value.trim();
+    const uploadFile = document.getElementById("videoFileInput").files[0];
 
-    if (!fullName || !/^\d{12}$/.test(cccd)) {
-      showToast('⚠️ Vui lòng nhập đầy đủ Họ Tên và chính xác 12 chữ số CCCD!', true);
+    if (!name || !/^\d{12}$/.test(cccd)) {
+      errBox.innerText = "⚠️ Vui lòng nhập đầy đủ Họ Tên và 12 số CCCD (hoặc quét QR trên thẻ CCCD).";
+      errBox.style.display = "block";
       return;
     }
-    if (currentVideoMode === 'file' && !selectedVideoFile) {
-      showToast('⚠️ Vui lòng chọn tệp video đánh Tennis (.mp4 / .mov)!', true);
+    if (phone && !/^0\d{9}$/.test(phone)) {
+      errBox.innerText = "⚠️ Số điện thoại Zalo không hợp lệ (cần đủ 10 số bắt đầu bằng 0).";
+      errBox.style.display = "block";
       return;
     }
-    if (currentVideoMode === 'url' && !videoUrl.startsWith('http')) {
-      showToast('⚠️ Vui lòng dán đường dẫn video hợp lệ!', true);
+    if (!uploadFile) {
+      errBox.innerText = "⚠️ Vui lòng chọn video thi đấu Tennis để AI phân tích động học.";
+      errBox.style.display = "block";
       return;
     }
 
-    const btnSubmit = document.getElementById('btnSubmit');
-    btnSubmit.disabled = true;
-    document.getElementById('formCard').style.display = 'none';
-    document.getElementById('statusBox').style.display = 'block';
-
-    const cccdHash = await hashCitizenIdSHA256(cccd);
-    const tennId = `TENN-${cccd.slice(-4)}-${cccdHash.slice(0, 3).toUpperCase()}`;
-
-    let bioMetrics = null;
-    if (currentVideoMode === 'file') {
-      bioMetrics = await analyzeVideoWithMediaPipe(selectedVideoFile);
-      if (bioMetrics && bioMetrics.error) {
-        document.getElementById('statusBox').style.display = 'none';
-        document.getElementById('formCard').style.display = 'block';
-        btnSubmit.disabled = false;
-        showToast(`⚠️ ${bioMetrics.error}`, true);
+    const cccdHash = await sha256Hex(cccd);
+    const todayKey = new Date().toISOString().slice(0, 10);
+    if (auditMode === "SELF") {
+      const selfLimitKey = `tvr_self_${cccdHash.slice(0, 12)}_${todayKey}`;
+      if (localStorage.getItem(selfLimitKey)) {
+        errBox.innerText = "⚠️ Chế độ VĐV Tự Test Miễn Phí giới hạn 1 lượt/ngày/CCCD. Nhập mã giải đấu của BTC để chấm không giới hạn!";
+        errBox.style.display = "block";
         return;
       }
+      localStorage.setItem(selfLimitKey, "1");
     }
 
-    const isFemale = selectedGender === 'Nữ';
-    const genderFloor = isFemale ? 2.10 : 2.55;
+    const btn = document.getElementById("analyzeBtn");
+    btn.disabled = true;
+    btn.innerText = "⏳ ĐANG ĐO UNIT TURN, TỐC ĐỘ VỢT & QUY ĐỔI VTF...";
+    stBox.innerText = "🔍 Đang kiểm tra Video Quality Gate & phân tích 32 khung hình Tennis...";
+    stBox.style.display = "block";
 
-    // 1. TÍNH ĐIỂM TPR ĐỘC LẬP TỪ BIOMECHANICS (KHÔNG LẤY HẠNG TỰ KHAI LÀM GỐC)
-    let bioTpr = genderFloor;
-    let unitTurnDisplay = 'Chờ duyệt';
-    let swingSpeedDisplay = 'Chờ duyệt';
-    let kneeDisplay = 'Chờ duyệt';
-    let compositeDisplay = 'URL Mode';
-    let racketPrepNum = 75;
-    let kneeLoadNum = 78;
-    let techNote = '';
-
-    if (bioMetrics) {
-      unitTurnDisplay = `${bioMetrics.racketPrepScore}/100`;
-      swingSpeedDisplay = `${bioMetrics.swingSpeedScore}/100`;
-      kneeDisplay = bioMetrics.kneeAngle;
-      compositeDisplay = `${bioMetrics.compositeScore}/100`;
-      racketPrepNum = bioMetrics.racketPrepScore;
-      kneeLoadNum = bioMetrics.kneeLoadScore;
-
-      // Quy đổi phi tuyến từ 38 -> 97 điểm Biomechanics sang 2.10 -> 4.15 TPR
-      const normBio = Math.max(0, Math.min(1, (bioMetrics.compositeScore - 38) / 59));
-      bioTpr = isFemale
-        ? (2.10 + Math.pow(normBio, 1.15) * 1.65)
-        : (2.55 + Math.pow(normBio, 1.15) * 1.60);
-
-      techNote = `AI trích xuất ${bioMetrics.detectedFrames} khung hình (${bioMetrics.elbowRange}) tại ${selectedCourtPos} | Nhận diện: ${visualSummary}.`;
-    } else {
-      techNote = `Hồ sơ sơ bộ qua Link URL (${videoUrl}) — áp mức sàn chuẩn ${selectedGender}, chờ Mod duyệt video | Nhận diện: ${visualSummary}.`;
-    }
-
-    // 2. KẾT HỢP LỊCH SỬ TRẬN ĐẤU THỰC TẾ (NẾU CÓ)
-    let finalTpr = bioTpr;
-    if (totalMatches > 0) {
-      const winRate = wins / totalMatches;
-      const matchWeight = Math.min(0.50, totalMatches / (totalMatches + 20));
-      const matchDelta = (winRate - 0.50) * 0.80;
-      finalTpr = Math.max(genderFloor, bioTpr + matchDelta * matchWeight);
-    }
-
-    finalTpr = parseFloat(Math.max(genderFloor, Math.min(4.60, finalTpr)).toFixed(2));
-    const floorLockTpr = parseFloat(Math.max(2.00, finalTpr - 0.15).toFixed(2));
-    const converted = convertTprRatings(finalTpr);
-    const floorVtf = convertTprRatings(floorLockTpr).vtf;
-    const recommendedTier = getRecommendedTennisDivision(finalTpr, isFemale);
-
-    // 3. ĐỐI SOÁT CẢNH BÁO VƯỢT TRÌNH SO VỚI HẠNG DỰ KIẾN ĐĂNG KÝ
-    const tierCapMapMale = { beginner: 2.50, social: 3.00, intermediate: 3.40, semi_pro: 3.80, pro: 6.00 };
-    const tierCapMapFemale = { beginner: 2.25, social: 2.75, intermediate: 3.15, semi_pro: 3.55, pro: 6.00 };
-    const selectedCap = isFemale ? tierCapMapFemale[tierVal] : tierCapMapMale[tierVal];
-    const eligEl = document.getElementById('resEligibilityAlert');
-
-    if (finalTpr > selectedCap + 0.02) {
-      eligEl.style.color = '#f87171';
-      eligEl.innerText = `⚠️ CẢNH BÁO VƯỢT TRÌNH: Điểm AI (${finalTpr.toFixed(2)} TPR) vượt trần hạng dự kiến (≤ ${selectedCap.toFixed(2)} TPR)!`;
-    } else {
-      eligEl.style.color = '#38bdf8';
-      eligEl.innerText = `✅ HỢP LỆ HẠNG ĐẤU: Đạt chuẩn thi đấu hạng trần ≤ ${selectedCap.toFixed(2)} TPR`;
-    }
-
-    // 4. CẤP HUY HIỆU XÁC THỰC (TRUST TIER)
-    const trustBadge = document.getElementById('resTrustBadge');
-    const trustDesc = document.getElementById('resTrustDesc');
-
-    if (totalMatches >= 5) {
-      trustBadge.className = 'badge-certified tick-badge-gold';
-      trustBadge.innerText = '👑 TICK VÀNG • TOURNAMENT VERIFIED';
-      trustDesc.innerText = `Đã xác thực qua ${totalMatches} trận giải thực tế (${wins}W) & động học AI`;
-    } else if (bioMetrics) {
-      trustBadge.className = 'badge-certified tick-badge-blue';
-      trustBadge.innerText = '🔵 TICK XANH • AI TENNIS VERIFIED';
-      trustDesc.innerText = 'Xác thực động học Tennis AI V2.0 • Đạt ≥ 5 trận giải hoặc Mod duyệt sẽ lên Tick Vàng';
-    } else {
-      trustBadge.className = 'badge-certified tick-badge-pending';
-      trustBadge.innerText = '🟡 HỒ SƠ SƠ BỘ • CHỜ MOD DUYỆT';
-      trustDesc.innerText = 'Áp mức sàn chuẩn giới tính • Chờ Mod kiểm tra video URL';
-    }
-
-    document.getElementById('resRating').innerText = `${finalTpr.toFixed(2)} TPR`;
-    document.getElementById('resVtf').innerText = `VTF ${converted.vtf}`;
-    document.getElementById('resNtrp').innerText = `NTRP ${converted.ntrp}`;
-    document.getElementById('resUtr').innerText = `UTR ${converted.utr}`;
-    document.getElementById('resFloorLock').innerText = `🛡️ Khóa sàn chống rửa điểm: ${floorLockTpr.toFixed(2)} TPR (VTF ${floorVtf}) • Hiệu lực 90 ngày`;
-    document.getElementById('resTier').innerText = recommendedTier;
-    document.getElementById('resTennIdTag').innerText = tennId;
-
-    document.getElementById('resMaxScore').innerText = finalTpr.toFixed(2);
-    document.getElementById('resMinScore').innerText = floorLockTpr.toFixed(2);
-    document.getElementById('resVtfBig').innerText = converted.vtf;
-
-    document.getElementById('resUnitTurn').innerText = unitTurnDisplay;
-    document.getElementById('resSwingSpeed').innerText = swingSpeedDisplay;
-    document.getElementById('resKnee').innerText = kneeDisplay;
-    document.getElementById('resComposite').innerText = compositeDisplay;
-
-    const maskedCccd = `${cccd.slice(0, 4)}****${cccd.slice(-4)}`;
-    document.getElementById('resAthleteSummary').innerText = `${fullName.toUpperCase()} (${selectedGender}) • CCCD: ${maskedCccd} • Thẻ: ${tennId}`;
-    document.getElementById('resTechNote').innerText = techNote;
-
-    const sealSig = cccdHash.slice(0, 12).toUpperCase();
-    document.getElementById('resShaShort').innerText = `${cccdHash.slice(0, 10)}...${cccdHash.slice(-6)}`;
-    document.getElementById('resSealSig').innerText = `SEAL-${sealSig}`;
-    document.getElementById('resPartnerName').innerText = activePartnerCode || 'TPR Official';
-    document.getElementById('resIssuedDate').innerText = new Date().toLocaleDateString('vi-VN');
-
-    const qrContainer = document.getElementById('passportQrCode');
-    qrContainer.innerHTML = '';
-    const verifyUrl = `${window.location.origin}/?tennId=${encodeURIComponent(tennId)}&tpr=${finalTpr.toFixed(2)}&sig=${sealSig}`;
-    if (typeof QRCode !== 'undefined') {
-      new QRCode(qrContainer, {
-        text: verifyUrl,
-        width: 100,
-        height: 100,
-        colorDark: '#0f172a',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
-      });
-    }
-
-    // 5. ĐỒNG BỘ LÊN GOOGLE SHEETS (Athletes_TENNID + tự động ghi mốc vào Rating_Timeline)
     try {
-      fetch(GOOGLE_SCRIPT_BACKEND, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      const fKey = `tvr_${uploadFile.name}_${uploadFile.size}_${uploadFile.lastModified}_${selectedValues.court_pos}_${selectedValues.handedness}`;
+      let bioData = getCachedTvrFromLocal(fKey);
+      if (!bioData) {
+        bioData = await analyzeLocalTennisVideo(uploadFile);
+        if (bioData && bioData.measured) saveCachedTvrToLocal(fKey, bioData);
+      }
+
+      const normBio = Math.max(0, Math.min(1, (bioData.bioScore - 40.0) / 58.0));
+      const genderBase = selectedValues.gender === "Nữ" ? 2.25 : 2.50;
+      let finalTpr = genderBase + Math.pow(normBio, 0.95) * 1.15;
+
+      const winsInput = parseInt(document.getElementById("matchWins").value || "0", 10);
+      const totalInput = parseInt(document.getElementById("totalMatches").value || "0", 10);
+      if (totalInput > 0 && winsInput >= 0 && winsInput <= totalInput) {
+        const winRate = winsInput / totalInput;
+        finalTpr += (winRate - 0.38) * 1.10 + Math.min(0.10, (totalInput / 150) * 0.10);
+      }
+
+      finalTpr = Number(Math.max(2.20, Math.min(4.00, finalTpr)).toFixed(2));
+      const floorLockTpr = Number((finalTpr - 0.15).toFixed(2));
+      const conv = convertTprToVtfNtrp(finalTpr);
+      const floorConv = convertTprToVtfNtrp(floorLockTpr);
+
+      const tennId = `TENN-${cccd.slice(-4)}-${cccdHash.slice(0, 6).toUpperCase()}`;
+      const sealSig = cccdHash.slice(6, 16).toUpperCase();
+
+      const badgeEl = document.getElementById("resBadgeTier");
+      const subHead = document.getElementById("resSubHeadline");
+      if (auditMode === "SELF") {
+        badgeEl.className = "badge-tier badge-self";
+        badgeEl.innerText = "👤 SELF-AUDIT • TICK XANH CÁ NHÂN";
+        subHead.innerText = "Điểm tham khảo cá nhân • Cần BTC/Mod xác thực thực địa hoặc ≥ 5 trận giải để lên Tick Vàng";
+      } else if (totalInput >= 5) {
+        badgeEl.className = "badge-tier badge-gold";
+        badgeEl.innerText = "🟡 TICK VÀNG • COURT CERTIFIED";
+        subHead.innerText = "Điểm chốt trình chính thức (Đã kiểm chứng thực địa / ≥ 5 trận giải)";
+      } else {
+        badgeEl.className = "badge-tier badge-lime";
+        badgeEl.innerText = "🎾 TICK XANH • AI VERIFIED";
+        subHead.innerText = "Xác thực sinh học AI Độc Lập TVR V3.0";
+      }
+
+      document.getElementById("resTprScore").innerText = `${finalTpr.toFixed(2)} TPR`;
+      document.getElementById("resVtfBadge").innerText = `VTF ${conv.vtf}`;
+      document.getElementById("resNtrpBadge").innerText = `NTRP ${conv.ntrp} • UTR ${conv.utr}`;
+      document.getElementById("resFloorText").innerText = `🛡️ Khóa sàn chống rửa điểm: ${floorLockTpr.toFixed(2)} TPR (VTF ${floorConv.vtf}) • Hiệu lực 90 ngày`;
+
+      const declared = document.getElementById("declaredTier").value;
+      const capMap = { "Newbie": 2.65, "Đôi Nam 1350": 2.85, "Đôi Nam 1450": 3.05, "Đôi Nam 1600": 3.30, "Open": 9.99 };
+      const capVal = capMap[declared] || 9.99;
+      const eligEl = document.getElementById("resEligibilityText");
+      if (finalTpr > capVal) {
+        eligEl.style.color = "#f87171";
+        eligEl.innerText = `⚠️ VƯỢT TRÌNH NỘI DUNG ${declared.toUpperCase()} (Trần ≤ ${capVal.toFixed(2)} TPR)`;
+      } else {
+        eligEl.style.color = "#a3e635";
+        eligEl.innerText = capVal < 9 ? `✅ HỢP LỆ NỘI DUNG ${declared.toUpperCase()} (Trần ≤ ${capVal.toFixed(2)} TPR)` : "✅ HỢP LỆ HẠNG OPEN";
+      }
+
+      let divLabel = "Newbie / Phong trào mới (VTF < 640)";
+      if (finalTpr >= 3.30) divLabel = "Bán chuyên / Open (VTF ≥ 805)";
+      else if (finalTpr >= 3.05) divLabel = "Nâng cao (VTF 740 – 800)";
+      else if (finalTpr >= 2.85) divLabel = "Trung Bình Khá (VTF 690 – 735)";
+      else if (finalTpr >= 2.65) divLabel = "Trung Bình (VTF 640 – 685)";
+
+      document.getElementById("resDivisionTitle").innerText = divLabel;
+      document.getElementById("resPartnerLabel").innerText = `Đơn vị cấp: ${activePartnerCode}`;
+      document.getElementById("resMaxScore").innerText = finalTpr.toFixed(2);
+      document.getElementById("resMinScore").innerText = floorLockTpr.toFixed(2);
+      document.getElementById("resCurScore").innerText = finalTpr.toFixed(2);
+      document.getElementById("resUnitTurn").innerText = `${bioData.unitTurn.toFixed(1)}°`;
+      document.getElementById("resSwingVel").innerText = `${bioData.swingVel.toFixed(1)}`;
+      document.getElementById("resBioScore").innerText = `${bioData.bioScore.toFixed(1)}/100`;
+
+      const maskedPhone = phone ? `${phone.slice(0,4)}***${phone.slice(-3)}` : "Chưa liên kết SĐT";
+      const maskedCccd = `${cccd.slice(0,4)}****${cccd.slice(-4)}`;
+      document.getElementById("resAthleteName").innerText = `${name} (${maskedCccd})`;
+      document.getElementById("resAthleteDesc").innerText =
+        `${selectedValues.gender} | ${selectedValues.handedness} | BH ${document.getElementById("backhandType").value} | ${selectedValues.court_pos} | ${document.getElementById("outfitDesc").value}` +
+        (birthYear ? ` | Năm sinh: ${birthYear}` : "") +
+        ` | Zalo: ${maskedPhone}`;
+
+      document.getElementById("resTennId").innerText = `TENN-ID: ${tennId}`;
+
+      const qrBox = document.getElementById("passportQrCode");
+      qrBox.innerHTML = "";
+      const verifyUrl = `${window.location.origin}/timeline?tennId=${encodeURIComponent(tennId)}&tpr=${finalTpr.toFixed(2)}&sig=${sealSig}`;
+      new QRCode(qrBox, { text: verifyUrl, width: 88, height: 88 });
+
+      document.getElementById("timelineLinkBtn").href = `/timeline?tennId=${encodeURIComponent(tennId)}`;
+      document.getElementById("passportCard").style.display = "block";
+      document.getElementById("passportActions").style.display = "flex";
+      stBox.style.display = "none";
+      showToast(`🎉 Đã cấp thẻ ${tennId} (${finalTpr.toFixed(2)} TPR / VTF ${conv.vtf})!`);
+
+      fetch(GAS_SYNC_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
-          action: 'saveAiPassportRating',
-          partnerCode: activePartnerCode,
-          tennId: tennId,
-          cccdHash: cccdHash,
-          maskedCccd: maskedCccd,
-          fullName: fullName,
-          gender: selectedGender,
+          action: "saveAiPassportRating",
+          tennId,
+          fullName: name,
+          cccdHash,
+          phone: document.getElementById("zaloNotifyConsent").checked ? phone : "",
+          birthYear,
+          gender: selectedValues.gender,
+          handedness: selectedValues.handedness,
           tprRating: finalTpr.toFixed(2),
           floorTpr: floorLockTpr.toFixed(2),
-          vtfPoint: converted.vtf,
-          ntrp: converted.ntrp,
-          utr: converted.utr,
-          tier: recommendedTier,
-          visualProfile: visualSummary,
-          biomechanics: {
-            racketPrep: racketPrepNum,
-            kneeLoad: kneeLoadNum,
-            swingSpeed: swingSpeedDisplay,
-            composite: compositeDisplay
-          },
-          videoRef: currentVideoMode === 'url' ? videoUrl : 'LOCAL_AI_VERIFIED_V2'
+          vtfEquiv: conv.vtf,
+          bioScore: bioData.bioScore,
+          unitTurn: bioData.unitTurn,
+          swingVel: bioData.swingVel,
+          auditMode,
+          partnerCode: activePartnerCode,
+          sealSig
         })
       }).catch(() => {});
-    } catch (e) {}
 
-    document.getElementById('statusBox').style.display = 'none';
-    document.getElementById('passportCard').style.display = 'block';
-    document.getElementById('passportActions').style.display = 'flex';
-    btnSubmit.disabled = false;
-    showToast(`🎉 Đã cấp thẻ ${tennId} (${finalTpr.toFixed(2)} TPR / VTF ${converted.vtf})!`);
-  };
-
-  window.downloadPassportImage = async function() {
-    const cardEl = document.getElementById('passportCard');
-    if (!cardEl || typeof html2canvas === 'undefined') {
-      showToast('⚠️ Trình duyệt chưa sẵn sàng xuất ảnh!', true);
-      return;
+    } catch (errMsg) {
+      stBox.style.display = "none";
+      errBox.innerText = typeof errMsg === "string" ? errMsg : "⚠️ Lỗi phân tích video. Vui lòng thử lại!";
+      errBox.style.display = "block";
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "🚀 KIỂM ĐỊNH ĐỘC LẬP RATING TPR & CẤP TENN-ID";
     }
-    try {
-      const canvas = await html2canvas(cardEl, {
-        backgroundColor: '#0f172a',
-        scale: 2,
-        useCORS: true
-      });
-      const link = document.createElement('a');
-      const idText = document.getElementById('resTennIdTag').innerText || 'TENN-ID';
-      link.download = `TPR-Passport-${idText}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('📸 Đã tải ảnh thẻ Passport xuống máy!');
-    } catch (e) {
-      showToast('❌ Lỗi khi xuất ảnh thẻ!', true);
-    }
-  };
+  }
 
-  window.resetAuditForm = function() {
-    document.getElementById('passportCard').style.display = 'none';
-    document.getElementById('passportActions').style.display = 'none';
-    document.getElementById('formCard').style.display = 'block';
-    document.getElementById('vdv_full_name').value = '';
-    document.getElementById('vdv_cccd_id').value = '';
-    selectedVideoFile = null;
-    document.getElementById('fileNameDisplay').innerText = 'Bấm vào đây để chọn clip đánh Tennis từ máy (.mp4 / .mov)';
-  };
+  async function downloadPassportPng() {
+    const card = document.getElementById("passportCard");
+    const canvas = await html2canvas(card, { backgroundColor: "#06101c", scale: 2 });
+    const link = document.createElement("a");
+    const idTxt = document.getElementById("resTennId").innerText.replace("TENN-ID: ", "");
+    link.download = `TVR_Passport_${idTxt}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    showToast("📸 Đã tải ảnh thẻ Passport TVR xuống máy!");
+  }
 </script>
 </body>
 </html>
-
