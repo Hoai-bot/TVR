@@ -791,18 +791,18 @@
 
   function getCachedTvrFromLocal(fKey) {
     try {
-      const store = JSON.parse(localStorage.getItem("tvr_bio_cache_v3") || "{}");
+      const store = JSON.parse(localStorage.getItem("tvr_bio_cache_v5") || "{}");
       return store[fKey] || null;
     } catch (e) { return null; }
   }
 
   function saveCachedTvrToLocal(fKey, data) {
     try {
-      const store = JSON.parse(localStorage.getItem("tvr_bio_cache_v3") || "{}");
+      const store = JSON.parse(localStorage.getItem("tvr_bio_cache_v5") || "{}");
       const keys = Object.keys(store);
       if (keys.length > 50) delete store[keys[0]];
       store[fKey] = data;
-      localStorage.setItem("tvr_bio_cache_v3", JSON.stringify(store));
+      localStorage.setItem("tvr_bio_cache_v5", JSON.stringify(store));
     } catch (e) {}
   }
 
@@ -867,9 +867,9 @@
         if (bioData && bioData.measured) saveCachedTvrToLocal(fKey, bioData);
       }
 
-      const normBio = Math.max(0, Math.min(1, (bioData.bioScore - 40.0) / 58.0));
-      const genderBase = selectedValues.gender === "Nữ" ? 2.25 : 2.50;
-      let finalTpr = genderBase + Math.pow(normBio, 0.95) * 1.15;
+      const normBio = Math.max(0, Math.min(1, (bioData.bioScore - 32.0) / 64.0));
+      const genderBase = selectedValues.gender === "Nữ" ? 2.15 : 2.40;
+      let finalTpr = genderBase + Math.pow(normBio, 0.96) * 1.35;
 
       const winsInput = parseInt(document.getElementById("matchWins").value || "0", 10);
       const totalInput = parseInt(document.getElementById("totalMatches").value || "0", 10);
