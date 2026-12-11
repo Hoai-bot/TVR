@@ -868,6 +868,8 @@
           let prevWristNorm = null;
           let prevSampleTime = null;
           let detectedFrames = 0;
+          let tooFarFrames = 0;
+          let badLightFrames = 0;
 
           if (typeof Pose === 'undefined') {
             URL.revokeObjectURL(objectUrl);
@@ -900,10 +902,17 @@
               return;
             }
 
-            // 2. Kiểm tra độ rõ & kích thước người trong khung hình (Video Quality Gate)
+            // 2. VIDEO QUALITY GATE: Kiểm tra chiều cao khung xương >= 18% chiều cao khung hình
+            const headY = Math.min(lm[0].y, lm[11].y, lm[12].y);
+            const footY = Math.max(lm[27].y, lm[28].y, hipY);
+            const skeletonHeightRatio = Math.abs(footY - headY);
             const shY = (lm[11].y + lm[12].y) / 2;
             const torsoLen = Math.abs(hipY - shY);
-            if (torsoLen < 0.08) return;
+
+            if (skeletonHeightRatio < 0.18 || torsoLen < 0.06) {
+              tooFarFrames++;
+              return;
+            }
 
             detectedFrames++;
 
@@ -951,15 +960,33 @@
               setTimeout(resSeek, 450);
             });
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const framePixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            let lumaSum = 0;
+            for (let p = 0; p < framePixels.length; p += 16) {
+              lumaSum += 0.299 * framePixels[p] + 0.587 * framePixels[p + 1] + 0.114 * framePixels[p + 2];
+            }
+            const avgLuma = lumaSum / (framePixels.length / 16);
+            if (avgLuma < 32 || avgLuma > 238) {
+              badLightFrames++;
+              continue;
+            }
             await pose.send({ image: canvas });
           }
 
           pose.close();
           URL.revokeObjectURL(objectUrl);
 
-          // Video Quality Gate: từ chối nếu không đủ 6 khung hình bắt được khớp xương chuẩn
+          // VIDEO QUALITY GATE: Chặn video thiếu người, quá mờ, ngược sáng hoặc VĐV đứng quá xa (<18% khung hình)
           if (detectedFrames < 6 || elbowAngles.length < 4) {
-            resolve({ error: 'Video chưa nhận diện đủ khớp xương VĐV (cần tối thiểu 6 khung hình rõ toàn thân). Hãy chọn đúng vị trí sân hoặc quay ngang 16:9 rõ nét hơn!' });
+            let reason = 'Không phát hiện đủ khớp xương VĐV đánh bóng hợp lệ (cần tối thiểu 6 khung hình rõ toàn thân).';
+            if (tooFarFrames >= 4) {
+              reason = 'VĐV đứng quá xa máy quay (chiều cao khung xương < 18% khung hình).';
+            } else if (badLightFrames >= 8) {
+              reason = 'Video quá tối hoặc quay ngược sáng gắt khiến AI không thể định vị khớp.';
+            }
+            resolve({
+              error: `🚫 TỪ CHỐI CẤP TICK XANH (VIDEO QUALITY GATE): ${reason} Vui lòng đặt Tripod sau vạch cuối sân góc 45°, quay ngang 16:9 rõ nét và thử lại!`
+            });
             return;
           }
 
