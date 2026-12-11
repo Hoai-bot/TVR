@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
@@ -909,7 +909,7 @@
             const shY = (lm[11].y + lm[12].y) / 2;
             const torsoLen = Math.abs(hipY - shY);
 
-            if (skeletonHeightRatio < 0.18 || torsoLen < 0.06) {
+            if (skeletonHeightRatio < 0.09 || torsoLen < 0.06) {
               tooFarFrames++;
               return;
             }
@@ -980,7 +980,7 @@
           if (detectedFrames < 6 || elbowAngles.length < 4) {
             let reason = 'Không phát hiện đủ khớp xương VĐV đánh bóng hợp lệ (cần tối thiểu 6 khung hình rõ toàn thân).';
             if (tooFarFrames >= 4) {
-              reason = 'VĐV đứng quá xa máy quay (chiều cao khung xương < 18% khung hình).';
+              reason = 'VĐV đứng quá xa máy quay (chiều cao khung xương < 9% khung hình).';
             } else if (badLightFrames >= 8) {
               reason = 'Video quá tối hoặc quay ngược sáng gắt khiến AI không thể định vị khớp.';
             }
@@ -1301,3 +1301,4 @@
 </script>
 </body>
 </html>
+
