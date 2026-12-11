@@ -247,8 +247,8 @@
       text-align: center;
     }
 
-    .score-value { font-size: 18px; font-weight: 800; color: var(--accent-lime); }
-    .score-label { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+    .score-value { font-size: 17px; font-weight: 800; color: var(--accent-lime); }
+    .score-label { font-size: 9.5px; color: var(--text-muted); margin-top: 2px; }
 
     .target-box {
       background: #0f172a;
@@ -293,7 +293,7 @@
 
     .tpr-global-nav {
       width: 100%;
-      max-width: 960px;
+      max-width: 1040px;
       margin: 0 auto 16px auto;
       display: flex;
       justify-content: center;
@@ -306,7 +306,7 @@
       border-radius: 30px;
     }
     .tpr-nav-pill {
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 20px;
       font-size: 11.5px;
       font-weight: 800;
@@ -346,16 +346,20 @@
   <nav class="tpr-global-nav">
     <a href="/" class="tpr-nav-pill nav-home">🏠 Trang Chủ TPR</a>
     <a href="/live-hub" class="tpr-nav-pill nav-hub">🏟️ Sân Đấu & VAR Tennis</a>
+    <a href="/coaches" class="tpr-nav-pill" style="background:#0369a1; color:#e0f2fe !important; border:1px solid #38bdf8;">🎓 HLV & Lớp Tập</a>
     <a href="/events" class="tpr-nav-pill nav-events">📅 Sự Kiện & Ảnh Giải</a>
     <a href="/doubles" class="tpr-nav-pill nav-doubles">🤝 Ghép Cặp Đôi</a>
     <a href="/athletes" class="tpr-nav-pill" style="background:#1e293b; color:#facc15 !important; border:1px solid #facc15;">🪪 Hồ Sơ & BXH VĐV</a>
+    <a href="/ladder" class="tpr-nav-pill" style="background:#4c1d95; color:#f3e8ff !important; border:1px solid #c084fc;">⚔️ Thang CLB & Huy Hiệu</a>
+    <a href="/timeline" class="tpr-nav-pill" style="background:linear-gradient(135deg, #059669, #0284c7); color:#fff !important; border:1px solid #a3e635;">📈 Tiến Độ & Highlight</a>
+    <a href="/gear" class="tpr-nav-pill" style="background:linear-gradient(135deg, #ea580c, #eab308); color:#000 !important; border:1px solid #fff;">🛍️ Chợ Dụng Cụ</a>
     <a href="/admin" class="tpr-nav-pill nav-admin">🛡️ Quản Trị Mod</a>
   </nav>
 
   <div class="app-header">
     <div class="brand-title">
       <i class="fa-solid fa-baseball" style="color:var(--accent-gold);"></i>
-      <span data-vi="TPR AI PASSPORT - TENN-ID VERIFIED" data-en="TPR AI PASSPORT - TENN-ID VERIFIED">TPR AI PASSPORT - TENN-ID VERIFIED</span>
+      <span data-vi="TPR AI PASSPORT V2.0 - TENN-ID VERIFIED" data-en="TPR AI PASSPORT V2.0 - TENN-ID VERIFIED">TPR AI PASSPORT V2.0 - TENN-ID VERIFIED</span>
     </div>
     <button class="btn-lang" id="langBtn" onclick="toggleLanguage()">🌐 EN / VI</button>
   </div>
@@ -390,8 +394,8 @@
           ✔ TPR TENNIS VERIFIED
         </span>
       </div>
-      <div class="card-subtitle" data-vi="AI phân tích động học xoay vai mở vợt (Unit Turn), tải trọng chân (Kinetic Chain) & tốc độ đầu vợt, tự động quy đổi sang điểm VTF / NTRP / UTR." data-en="AI analyzes unit turn, kinetic chain & swing mechanics, auto-converting to VTF / NTRP / UTR ratings.">
-        AI phân tích động học xoay vai mở vợt (Unit Turn), tải trọng chân (Kinetic Chain) & tốc độ đầu vợt, tự động quy đổi sang điểm VTF / NTRP / UTR.
+      <div class="card-subtitle" data-vi="AI đo độc lập góc xoay vai mở vợt (Unit Turn), vận tốc đầu vợt chuẩn hóa (Swing Velocity) & tải trọng chân trụ (Knee Load) — chống khai khống trình độ." data-en="AI independently measures unit turn, scale-invariant swing velocity & knee load — preventing self-rating inflation.">
+        AI đo độc lập góc xoay vai mở vợt (Unit Turn), vận tốc đầu vợt chuẩn hóa (Swing Velocity) & tải trọng chân trụ (Knee Load) — chống khai khống trình độ.
       </div>
 
       <div id="rating-form">
@@ -430,7 +434,7 @@
               <div style="font-size:12px; color:#cbd5e1; font-weight:600;" id="fileNameDisplay">
                 Bấm vào đây để chọn clip đánh Tennis từ máy (.mp4 / .mov)
               </div>
-              <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">(Quay rõ động tác xoay vai mở vợt, chạm bóng và giao bóng để AI đo chuẩn nhất)</div>
+              <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">(Quay rõ toàn thân sau vạch cuối sân 30s–45s để AI bắt đủ khớp xoay vai, cổ tay & chân trụ)</div>
             </div>
             <input type="file" id="video_file" accept="video/*" style="display:none;" onchange="handleFileSelect(this)">
           </div>
@@ -446,7 +450,7 @@
           </div>
         </div>
 
-        <!-- 3. ĐỒNG PHỤC, PHỤ KIỆN & NGOẠI HÌNH (TỰ ĐIỀN NHANH) -->
+        <!-- 3. ĐỒNG PHỤC, PHỤ KIỆN & NGOẠI HÌNH -->
         <div class="form-group" style="background:#0f172a; padding:12px; border-radius:10px; border:1px solid #334155;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
             <label style="margin:0;">3. Nhận Diện Đồng Phục, Phụ Kiện & Ngoại Hình:</label>
@@ -455,7 +459,6 @@
             </button>
           </div>
 
-          <!-- A. Đồng phục (Áo & Quần/Váy) -->
           <div style="font-size:11px; color:#94a3b8; font-weight:700; margin-bottom:5px;">👕 Đồng phục thi đấu (Chọn nhanh):</div>
           <div class="badge-group" id="group-shirt" style="margin-bottom:10px;">
             <span class="badge-opt active" onclick="toggleIdentityChip('shirt', 'Áo Trắng / Quần Đen', this)">Áo Trắng / Quần Đen</span>
@@ -465,7 +468,6 @@
             <span class="badge-opt" onclick="toggleIdentityChip('shirt', 'Váy Tennis Trắng/Xanh', this)">Váy Tennis (Nữ)</span>
           </div>
 
-          <!-- B. Phụ kiện nhận diện (Chọn nhiều) -->
           <div style="font-size:11px; color:#94a3b8; font-weight:700; margin-bottom:5px;">🧢 Phụ kiện đặc trưng (Bấm chọn nhiều):</div>
           <div class="badge-group" id="group-accessories" style="margin-bottom:10px;">
             <span class="badge-opt" onclick="toggleMultiChip('accessories', 'Đội Mũ Lưỡi Trai / Visor', this)">🧢 Mũ / Visor</span>
@@ -476,8 +478,7 @@
             <span class="badge-opt" onclick="toggleMultiChip('accessories', 'Giày Đế Đỏ/Xanh Neon', this)">👟 Giày màu nổi</span>
           </div>
 
-          <!-- C. Ngoại hình & Tay thuận -->
-          <div style="font-size:11px; color:#94a3b8; font-weight:700; margin-bottom:5px;">🧍 Ngoại hình & Tay cầm vợt:</div>
+          <div style="font-size:11px; color:#94a3b8; font-weight:700; margin-bottom:5px;">🧍 Ngoại hình & Tay cầm vợt (AI tự đổi khớp đo tay thuận & chân trụ):</div>
           <div class="badge-group" id="group-appearance" style="margin-bottom:10px;">
             <span class="badge-opt active" onclick="toggleMultiChip('appearance', 'Thuận tay phải', this)">✋ Tay phải</span>
             <span class="badge-opt" onclick="toggleMultiChip('appearance', 'Thuận tay trái (Lefty)', this)">🤚 Tay trái</span>
@@ -486,23 +487,22 @@
             <span class="badge-opt" onclick="toggleMultiChip('appearance', 'Tóc buộc cao / Tóc ngắn', this)">💇 Kiểu tóc đặc trưng</span>
           </div>
 
-          <!-- Ô tổng hợp tự điền (VĐV có thể gõ bổ sung thêm) -->
           <input type="text" id="athlete_visual_desc" class="form-control" style="font-size:12px; border-color:#475569;" value="Áo Trắng / Quần Đen • Thuận tay phải" placeholder="Mô tả tự động điền từ các nút trên (có thể sửa thêm)...">
         </div>
 
         <div class="form-group grid-2">
           <div>
-            <label id="tierSelectLabel">Hạng Đăng Ký Giải Tennis (Chuẩn Nam):</label>
+            <label id="tierSelectLabel">Hạng Dự Kiến Đăng Ký Giải (Đối soát vượt trình):</label>
             <select id="player_tier" class="form-control">
-              <option value="beginner">Newbie Nam (2.00 – 2.50 TPR • VTF 600–635 • NTRP 2.5–3.0)</option>
-              <option value="social">Trung bình / Khá Nam (2.55 – 3.00 TPR • VTF 640–725 • NTRP 3.5–4.0)</option>
-              <option value="intermediate" selected>Nâng cao / Trình cao (3.05 – 3.40 TPR • VTF 730–825 • NTRP 4.0–4.5)</option>
-              <option value="semi_pro">Bán chuyên / Tuyển tỉnh (3.45 – 3.80 TPR • VTF 830–950 • NTRP 4.5–5.0)</option>
-              <option value="pro">Chuyên nghiệp VN / Pro (3.85+ TPR • VTF 960–1000+ • NTRP 5.5+)</option>
+              <option value="beginner">Newbie Nam (Trần ≤ 2.50 TPR • VTF 635)</option>
+              <option value="social">Trung bình / Khá Nam (Trần ≤ 3.00 TPR • VTF 725)</option>
+              <option value="intermediate" selected>Nâng cao / Trình cao (Trần ≤ 3.40 TPR • VTF 825)</option>
+              <option value="semi_pro">Bán chuyên / Tuyển tỉnh (Trần ≤ 3.80 TPR • VTF 950)</option>
+              <option value="pro">Chuyên nghiệp VN / Pro (Không giới hạn trần)</option>
             </select>
           </div>
           <div>
-            <label>Thành Tích Giải Đấu (Thắng / Tổng trận):</label>
+            <label>Thành Tích Giải Đấu Xác Thực (Thắng / Tổng trận):</label>
             <div style="display:flex; gap:6px;">
               <input type="number" id="match_wins" class="form-control" min="0" value="0" placeholder="Thắng">
               <input type="number" id="total_matches" class="form-control" min="0" value="0" placeholder="Tổng trận">
@@ -511,7 +511,7 @@
         </div>
 
         <button type="button" class="btn-submit" id="btnSubmit" onclick="runTennisAiAudit()">
-          🎾 KIỂM ĐỊNH RATING TPR & CẤP THẺ TENN-ID
+          🎾 KIỂM ĐỊNH ĐỘC LẬP RATING TPR & CẤP THẺ TENN-ID
         </button>
       </div>
     </div>
@@ -520,7 +520,7 @@
     <div class="status-box" id="statusBox">
       <i id="statusIcon" class="fa-solid fa-spinner fa-spin" style="color:var(--accent-gold); font-size:24px; margin-bottom:10px;"></i>
       <div id="statusText" style="font-weight:700; color:#fff;">AI đang khởi tạo mô hình động học khớp xương Tennis...</div>
-      <div id="statusSubText" style="font-size:11px; color:var(--text-muted); margin-top:4px;">Vui lòng không đóng trình duyệt trong quá trình trích xuất khung hình</div>
+      <div id="statusSubText" style="font-size:11px; color:var(--text-muted); margin-top:4px;">Đo độc lập góc xoay vai (Unit Turn), vận tốc vung vợt & chân trụ</div>
     </div>
 
     <!-- THẺ PASSPORT TENNIS ĐƯỢC CẤP -->
@@ -540,10 +540,11 @@
           <div style="font-size:11px; color:#a3e635; font-weight:700; margin-top:4px;" id="resFloorLock">
             🛡️ Khóa sàn chống rửa điểm: 2.95 TPR (VTF 759) • Hiệu lực 90 ngày
           </div>
+          <div id="resEligibilityAlert" style="font-size:11px; font-weight:800; margin-top:4px;"></div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:11px; color:var(--text-muted);">HẠNG ĐẤU TENNIS</div>
-          <div style="font-weight:bold; font-size:13px; color:#fff;" id="resTier">Nâng cao / Trình cao</div>
+          <div style="font-size:11px; color:var(--text-muted);">PHÂN HẠNG AI ĐỀ XUẤT</div>
+          <div style="font-weight:bold; font-size:12.5px; color:#fff;" id="resTier">Nâng cao / Trình cao</div>
           <div style="font-size:10.5px; color:#facc15; font-weight:800; margin-top:4px;" id="resTennIdTag">TENN-0000-000</div>
         </div>
       </div>
@@ -563,23 +564,28 @@
         </div>
       </div>
 
-      <div class="score-grid">
+      <!-- 4 CHỈ SỐ SINH HỌC CHUYÊN SÂU TENNIS -->
+      <div class="score-grid" style="grid-template-columns: repeat(4, 1fr);">
         <div class="score-item">
-          <div class="score-value" id="resElbow">85°–162°</div>
-          <div class="score-label">BIÊN ĐỘ MỞ VỢT</div>
+          <div class="score-value" id="resUnitTurn">84/100</div>
+          <div class="score-label">XOAY VAI & MỞ VỢT</div>
+        </div>
+        <div class="score-item">
+          <div class="score-value" id="resSwingSpeed">81/100</div>
+          <div class="score-label">TỐC ĐỘ ĐẦU VỢT</div>
         </div>
         <div class="score-item">
           <div class="score-value" id="resKnee">124.5°</div>
-          <div class="score-label">TẢI TRỌNG GỐI</div>
+          <div class="score-label">GÓC CHÂN TRỤ</div>
         </div>
         <div class="score-item">
           <div class="score-value" id="resComposite">76.5/100</div>
-          <div class="score-label">ĐIỂM BIOMECHANICS</div>
+          <div class="score-label">BIOMECHANICS</div>
         </div>
       </div>
 
       <div class="target-box">
-        <strong style="color:var(--accent-gold);">🎯 HỒ SƠ ĐỊNH DANH & PHÂN TÍCH KỸ THUẬT:</strong>
+        <strong style="color:var(--accent-gold);">🎯 HỒ SƠ ĐỊNH DANH & PHÂN TÍCH ĐỘNG HỌC TENNIS:</strong>
         <div id="resAthleteSummary" style="color:#fff; margin-top:3px;">---</div>
         <div id="resTechNote" style="color:#94a3b8; font-size:10.5px; margin-top:4px;">---</div>
       </div>
@@ -591,9 +597,9 @@
             🪪 CHỨNG THỰC ĐIỆN TỬ TENN-ID SHA-256
           </div>
           <div>• Mã định danh: <strong id="resShaShort" style="color:#a3e635;">---</strong></div>
-          <div>• Đơn vị cấp: <strong id="resPartnerName" style="color:#fff;">TPR Official</strong></div>
-          <div>• Ngày cấp: <strong id="resIssuedDate" style="color:#fff;">---</strong></div>
-          <div style="font-size:10px; color:#94a3b8; margin-top:3px;">Quét mã QR để kiểm tra lịch sử thi đấu & khóa sàn chống rửa điểm trực tuyến.</div>
+          <div>• Chữ ký niêm phong: <strong id="resSealSig" style="color:#38bdf8;">---</strong></div>
+          <div>• Đơn vị cấp: <strong id="resPartnerName" style="color:#fff;">TPR Official</strong> (<span id="resIssuedDate">---</span>)</div>
+          <div style="font-size:10px; color:#94a3b8; margin-top:3px;">Quét mã QR để đối soát hồ sơ, khóa sàn & video highlight trên Progress Timeline.</div>
         </div>
       </div>
     </div>
@@ -603,6 +609,9 @@
       <button type="button" class="btn-submit" style="flex:1; margin-top:0; background:linear-gradient(135deg,#facc15,#eab308); color:#000;" onclick="downloadPassportImage()">
         📸 TẢI ẢNH THẺ PASSPORT (.PNG)
       </button>
+      <a href="/timeline" class="btn-submit" style="flex:1; margin-top:0; background:linear-gradient(135deg,#059669,#0284c7); text-align:center;">
+        📈 XEM BIỂU ĐỒ TIẾN ĐỘ
+      </a>
       <button type="button" class="btn-submit" style="flex:1; margin-top:0; background:#334155;" onclick="resetAuditForm()">
         🔄 CHẤM VĐV KHÁC
       </button>
@@ -625,7 +634,6 @@
   let currentVideoMode = 'file';
   let selectedVideoFile = null;
 
-  // Quản lý trạng thái tự điền Đồng phục, Phụ kiện & Ngoại hình
   let visualProfile = {
     shirt: 'Áo Trắng / Quần Đen',
     accessories: [],
@@ -657,11 +665,8 @@
     el.classList.toggle('active');
     const list = visualProfile[category];
     const idx = list.indexOf(value);
-    if (idx > -1) {
-      list.splice(idx, 1);
-    } else {
-      list.push(value);
-    }
+    if (idx > -1) list.splice(idx, 1);
+    else list.push(value);
     syncVisualDescInput();
   };
 
@@ -698,7 +703,7 @@
     el.style.background = isError ? '#ef4444' : '#16a34a';
     el.style.display = 'block';
     clearTimeout(window._tTimer);
-    window._tTimer = setTimeout(() => { el.style.display = 'none'; }, 4000);
+    window._tTimer = setTimeout(() => { el.style.display = 'none'; }, 4200);
   }
 
   window.toggleLanguage = function() {
@@ -747,11 +752,11 @@
     errEl.style.display = 'none';
 
     try {
-      if (code === 'TPR2026' || code === 'DEMO') {
+      if (code === 'TPR2026' || code === 'DEMO' || code === 'DALAT2026') {
         activePartnerCode = code;
         sessionStorage.setItem('tpr_active_partner', code);
         unlockAuditSystem(code);
-        showToast('🔓 Đã mở khóa chế độ trải nghiệm TPR!');
+        showToast('🔓 Đã mở khóa hệ thống chấm trình TPR!');
         return;
       }
 
@@ -786,22 +791,22 @@
     const label = document.getElementById('tierSelectLabel');
     const select = document.getElementById('player_tier');
     if (gender === 'Nữ') {
-      label.innerText = 'Hạng Đăng Ký Giải Tennis (Chuẩn Nữ):';
+      label.innerText = 'Hạng Dự Kiến Đăng Ký Giải (Chuẩn Nữ - Đối soát vượt trình):';
       select.innerHTML = `
-        <option value="beginner">Newbie Nữ (2.00 – 2.25 TPR • VTF 550–585 • NTRP 2.5)</option>
-        <option value="social" selected>Trung bình / Khá Nữ (2.30 – 2.75 TPR • VTF 590–665 • NTRP 3.0–3.5)</option>
-        <option value="intermediate">Nâng cao / Trình cao Nữ (2.80 – 3.15 TPR • VTF 670–750 • NTRP 4.0)</option>
-        <option value="semi_pro">Bán chuyên / Tuyển tỉnh Nữ (3.20 – 3.55 TPR • VTF 755–850 • NTRP 4.5+)</option>
-        <option value="pro">Chuyên nghiệp VN / Pro Nữ (3.60+ TPR • VTF 860+ • NTRP 5.0+)</option>
+        <option value="beginner">Newbie Nữ (Trần ≤ 2.25 TPR • VTF 585)</option>
+        <option value="social" selected>Trung bình / Khá Nữ (Trần ≤ 2.75 TPR • VTF 665)</option>
+        <option value="intermediate">Nâng cao / Trình cao Nữ (Trần ≤ 3.15 TPR • VTF 750)</option>
+        <option value="semi_pro">Bán chuyên / Tuyển tỉnh Nữ (Trần ≤ 3.55 TPR • VTF 850)</option>
+        <option value="pro">Chuyên nghiệp VN / Pro Nữ (Không giới hạn trần)</option>
       `;
     } else {
-      label.innerText = 'Hạng Đăng Ký Giải Tennis (Chuẩn Nam):';
+      label.innerText = 'Hạng Dự Kiến Đăng Ký Giải (Chuẩn Nam - Đối soát vượt trình):';
       select.innerHTML = `
-        <option value="beginner">Newbie Nam (2.00 – 2.50 TPR • VTF 600–635 • NTRP 2.5–3.0)</option>
-        <option value="social">Trung bình / Khá Nam (2.55 – 3.00 TPR • VTF 640–725 • NTRP 3.5–4.0)</option>
-        <option value="intermediate" selected>Nâng cao / Trình cao (3.05 – 3.40 TPR • VTF 730–825 • NTRP 4.0–4.5)</option>
-        <option value="semi_pro">Bán chuyên / Tuyển tỉnh (3.45 – 3.80 TPR • VTF 830–950 • NTRP 4.5–5.0)</option>
-        <option value="pro">Chuyên nghiệp VN / Pro (3.85+ TPR • VTF 960–1000+ • NTRP 5.5+)</option>
+        <option value="beginner">Newbie Nam (Trần ≤ 2.50 TPR • VTF 635)</option>
+        <option value="social">Trung bình / Khá Nam (Trần ≤ 3.00 TPR • VTF 725)</option>
+        <option value="intermediate" selected>Nâng cao / Trình cao (Trần ≤ 3.40 TPR • VTF 825)</option>
+        <option value="semi_pro">Bán chuyên / Tuyển tỉnh (Trần ≤ 3.80 TPR • VTF 950)</option>
+        <option value="pro">Chuyên nghiệp VN / Pro (Không giới hạn trần)</option>
       `;
     }
   };
@@ -835,6 +840,12 @@
     return angle;
   }
 
+  /**
+   * THUẬT TOÁN ĐO ĐỘNG HỌC TENNIS ĐỘC LẬP V2.0 (SCALE-INVARIANT)
+   * 1. Unit Turn & Racket Prep: Biên độ khuỷu tay + độ thu hẹp góc xoay vai ngang
+   * 2. Swing Velocity: Vận tốc cổ tay chuẩn hóa theo chiều dài thân trên (torsoLen)
+   * 3. Kinetic Chain & Knee Load: Góc chùng gối chân trụ (trái cho tay phải, phải cho tay trái)
+   */
   async function analyzeVideoWithMediaPipe(file) {
     return new Promise((resolve) => {
       const video = document.getElementById('hiddenProcessVideo');
@@ -846,17 +857,21 @@
       video.onloadedmetadata = async () => {
         try {
           const duration = Math.min(video.duration || 10, 45);
-          const scale = Math.min(1, 480 / (video.videoWidth || 480));
-          canvas.width = Math.round((video.videoWidth || 480) * scale);
-          canvas.height = Math.round((video.videoHeight || 360) * scale);
+          const scale = Math.min(1, 512 / (video.videoWidth || 512));
+          canvas.width = Math.round((video.videoWidth || 512) * scale);
+          canvas.height = Math.round((video.videoHeight || 384) * scale);
 
           const elbowAngles = [];
           const kneeAngles = [];
+          const wristVelocities = [];
+          const shoulderTurnRatios = [];
+          let prevWristNorm = null;
+          let prevSampleTime = null;
           let detectedFrames = 0;
 
           if (typeof Pose === 'undefined') {
             URL.revokeObjectURL(objectUrl);
-            resolve(null);
+            resolve({ error: 'Thư viện AI Vision chưa tải xong. Vui lòng kiểm tra kết nối mạng và thử lại!' });
             return;
           }
 
@@ -866,45 +881,74 @@
           pose.setOptions({
             modelComplexity: 1,
             smoothLandmarks: true,
-            minDetectionConfidence: 0.5,
-            minTrackingConfidence: 0.5
+            minDetectionConfidence: 0.45,
+            minTrackingConfidence: 0.45
           });
 
           const isLefty = visualProfile.appearance.includes('Thuận tay trái (Lefty)');
 
           pose.onResults((results) => {
-            if (results.poseLandmarks) {
-              const lm = results.poseLandmarks;
-              const hipX = (lm[23].x + lm[24].x) / 2;
-              const isRightSide = hipX >= 0.5;
-              if ((selectedCourtPos.endsWith('right') && !isRightSide) ||
-                  (selectedCourtPos.endsWith('left') && isRightSide)) {
-                return;
-              }
+            if (!results.poseLandmarks) return;
+            const lm = results.poseLandmarks;
 
-              detectedFrames++;
-              // Tự động đo khớp tay thuận dựa trên lựa chọn Ngoại hình (tay phải: 12-14-16, tay trái: 11-13-15)
-              const sIdx = isLefty ? 11 : 12;
-              const eIdx = isLefty ? 13 : 14;
-              const wIdx = isLefty ? 15 : 16;
+            // 1. Khóa mục tiêu theo vị trí sân đã chọn
+            const hipX = (lm[23].x + lm[24].x) / 2;
+            const hipY = (lm[23].y + lm[24].y) / 2;
+            const isRightSide = hipX >= 0.5;
+            if ((selectedCourtPos.endsWith('right') && !isRightSide) ||
+                (selectedCourtPos.endsWith('left') && isRightSide)) {
+              return;
+            }
 
-              if (lm[sIdx].visibility > 0.5 && lm[eIdx].visibility > 0.5 && lm[wIdx].visibility > 0.5) {
-                elbowAngles.push(calculateJointAngle(lm[sIdx], lm[eIdx], lm[wIdx]));
+            // 2. Kiểm tra độ rõ & kích thước người trong khung hình (Video Quality Gate)
+            const shY = (lm[11].y + lm[12].y) / 2;
+            const torsoLen = Math.abs(hipY - shY);
+            if (torsoLen < 0.08) return;
+
+            detectedFrames++;
+
+            // 3. Đo góc khuỷu tay thuận & vận tốc đầu vợt chuẩn hóa (Scale-Invariant)
+            const sIdx = isLefty ? 11 : 12;
+            const eIdx = isLefty ? 13 : 14;
+            const wIdx = isLefty ? 15 : 16;
+
+            if (lm[sIdx].visibility > 0.45 && lm[eIdx].visibility > 0.45 && lm[wIdx].visibility > 0.45) {
+              elbowAngles.push(calculateJointAngle(lm[sIdx], lm[eIdx], lm[wIdx]));
+
+              const curWrist = { x: lm[wIdx].x / torsoLen, y: lm[wIdx].y / torsoLen };
+              if (prevWristNorm && prevSampleTime !== null) {
+                const dt = Math.max(0.15, video.currentTime - prevSampleTime);
+                const vel = Math.hypot(curWrist.x - prevWristNorm.x, curWrist.y - prevWristNorm.y) / dt;
+                if (vel < 15) wristVelocities.push(vel);
               }
-              if (lm[24].visibility > 0.5 && lm[26].visibility > 0.5 && lm[28].visibility > 0.5) {
-                kneeAngles.push(calculateJointAngle(lm[24], lm[26], lm[28]));
-              }
+              prevWristNorm = curWrist;
+              prevSampleTime = video.currentTime;
+            }
+
+            // 4. Đo góc xoay vai (Unit Turn): tỷ lệ chiều rộng vai ngang so với chiều dài thân trên
+            if (lm[11].visibility > 0.45 && lm[12].visibility > 0.45) {
+              const shoulderSpan = Math.abs(lm[11].x - lm[12].x) / torsoLen;
+              shoulderTurnRatios.push(shoulderSpan);
+            }
+
+            // 5. Đo góc chùng gối chân trụ (Tay phải -> chân trụ trái 23-25-27; Tay trái -> chân trụ phải 24-26-28)
+            const hK = isLefty ? 24 : 23;
+            const kK = isLefty ? 26 : 25;
+            const aK = isLefty ? 28 : 27;
+            if (lm[hK].visibility > 0.45 && lm[kK].visibility > 0.45 && lm[aK].visibility > 0.45) {
+              kneeAngles.push(calculateJointAngle(lm[hK], lm[kK], lm[aK]));
             }
           });
 
-          const totalSamples = 20;
-          const step = Math.max(0.4, duration / totalSamples);
+          const totalSamples = 24;
+          const step = Math.max(0.35, duration / totalSamples);
 
           for (let t = 0.2; t < duration; t += step) {
             document.getElementById('statusText').innerText = `🤖 AI đang quét động học Tennis: ${Math.min(100, Math.round((t / duration) * 100))}%...`;
             await new Promise((resSeek) => {
               video.currentTime = t;
               video.onseeked = () => resSeek();
+              setTimeout(resSeek, 450);
             });
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
             await pose.send({ image: canvas });
@@ -913,33 +957,54 @@
           pose.close();
           URL.revokeObjectURL(objectUrl);
 
-          if (detectedFrames < 3 || elbowAngles.length === 0) {
-            resolve(null);
+          // Video Quality Gate: từ chối nếu không đủ 6 khung hình bắt được khớp xương chuẩn
+          if (detectedFrames < 6 || elbowAngles.length < 4) {
+            resolve({ error: 'Video chưa nhận diện đủ khớp xương VĐV (cần tối thiểu 6 khung hình rõ toàn thân). Hãy chọn đúng vị trí sân hoặc quay ngang 16:9 rõ nét hơn!' });
             return;
           }
 
           const minElbow = Math.round(Math.min(...elbowAngles));
           const maxElbow = Math.round(Math.max(...elbowAngles));
-          const avgKnee = (kneeAngles.reduce((a, b) => a + b, 0) / kneeAngles.length).toFixed(1);
+          const avgKnee = kneeAngles.length > 0
+            ? (kneeAngles.reduce((a, b) => a + b, 0) / kneeAngles.length)
+            : 138.0;
 
-          const swingAmplitude = Math.min(100, Math.max(30, (maxElbow - minElbow) * 1.1));
-          const kneeLoadScore = Math.max(40, 100 - Math.abs(126 - parseFloat(avgKnee)) * 1.5);
-          const composite = Math.min(98, Math.max(45, (swingAmplitude * 0.55 + kneeLoadScore * 0.45))).toFixed(1);
+          // Trụ cột 1: Biên độ mở vợt & Xoay vai (Unit Turn + Racket Prep: 0 - 100)
+          const swingAmplitude = Math.min(100, Math.max(30, (maxElbow - minElbow) * 1.15));
+          const minShoulderRatio = shoulderTurnRatios.length > 0 ? Math.min(...shoulderTurnRatios) : 0.55;
+          const unitTurnScore = Math.min(100, Math.max(35, (1.12 - minShoulderRatio) * 112));
+          const racketPrepScore = Math.round(swingAmplitude * 0.50 + unitTurnScore * 0.50);
+
+          // Trụ cột 2: Tốc độ đầu vợt chuẩn hóa (Peak Swing Velocity: 0 - 100)
+          const topVelocities = [...wristVelocities].sort((a, b) => b - a).slice(0, Math.max(1, Math.floor(wristVelocities.length / 3)));
+          const peakVel = topVelocities.length > 0 ? topVelocities.reduce((a, b) => a + b, 0) / topVelocities.length : 1.4;
+          const swingSpeedScore = Math.round(Math.min(100, Math.max(30, ((peakVel - 0.75) / 3.85) * 100)));
+
+          // Trụ cột 3: Tải trọng gối chân trụ (Knee Load & Kinetic Chain: 0 - 100)
+          const kneeLoadScore = Math.round(Math.min(100, Math.max(35, 100 - Math.abs(125 - avgKnee) * 1.45)));
+
+          // Tổng hợp điểm Biomechanics (0 - 100)
+          const composite = Math.min(97, Math.max(38,
+            racketPrepScore * 0.35 + swingSpeedScore * 0.35 + kneeLoadScore * 0.30
+          ));
 
           resolve({
             elbowRange: `${minElbow}°–${maxElbow}°`,
-            kneeAngle: `${avgKnee}°`,
-            compositeScore: parseFloat(composite),
+            kneeAngle: `${avgKnee.toFixed(1)}°`,
+            racketPrepScore,
+            swingSpeedScore,
+            kneeLoadScore,
+            compositeScore: parseFloat(composite.toFixed(1)),
             detectedFrames
           });
         } catch (err) {
           URL.revokeObjectURL(objectUrl);
-          resolve(null);
+          resolve({ error: 'Lỗi phân tích khung hình video. Vui lòng thử lại với tệp MP4 chuẩn!' });
         }
       };
       video.onerror = () => {
         URL.revokeObjectURL(objectUrl);
-        resolve(null);
+        resolve({ error: 'Không thể đọc định dạng video này trên trình duyệt!' });
       };
     });
   }
@@ -959,12 +1024,26 @@
     return { vtf, ntrp, utr };
   }
 
+  function getRecommendedTennisDivision(tpr, isFemale) {
+    if (isFemale) {
+      if (tpr >= 3.60) return 'Chuyên nghiệp / Pro Nữ (3.60+)';
+      if (tpr >= 3.20) return 'Bán chuyên / Tuyển tỉnh Nữ (3.20–3.55)';
+      if (tpr >= 2.80) return 'Nâng cao / Trình cao Nữ (2.80–3.15)';
+      if (tpr >= 2.30) return 'Trung bình / Khá Nữ (2.30–2.75)';
+      return 'Newbie Nữ (2.10–2.25)';
+    }
+    if (tpr >= 3.85) return 'Chuyên nghiệp / Pro Nam (3.85+)';
+    if (tpr >= 3.45) return 'Bán chuyên / Tuyển tỉnh (3.45–3.80)';
+    if (tpr >= 3.05) return 'Nâng cao / Trình cao (3.05–3.40)';
+    if (tpr >= 2.55) return 'Trung bình / Khá Nam (2.55–3.00)';
+    return 'Newbie Nam (2.00–2.50)';
+  }
+
   window.runTennisAiAudit = async function() {
     const fullName = document.getElementById('vdv_full_name').value.trim();
     const cccd = document.getElementById('vdv_cccd_id').value.trim();
     const videoUrl = document.getElementById('video_url').value.trim();
     const tierVal = document.getElementById('player_tier').value;
-    const tierText = document.getElementById('player_tier').options[document.getElementById('player_tier').selectedIndex].text.split('(')[0].trim();
     const wins = parseInt(document.getElementById('match_wins').value) || 0;
     const totalMatches = parseInt(document.getElementById('total_matches').value) || 0;
     const visualSummary = document.getElementById('athlete_visual_desc').value.trim() || selectedShirt;
@@ -993,44 +1072,77 @@
     let bioMetrics = null;
     if (currentVideoMode === 'file') {
       bioMetrics = await analyzeVideoWithMediaPipe(selectedVideoFile);
+      if (bioMetrics && bioMetrics.error) {
+        document.getElementById('statusBox').style.display = 'none';
+        document.getElementById('formCard').style.display = 'block';
+        btnSubmit.disabled = false;
+        showToast(`⚠️ ${bioMetrics.error}`, true);
+        return;
+      }
     }
 
-    const tierBaseMapMale = { beginner: 2.40, social: 2.80, intermediate: 3.20, semi_pro: 3.60, pro: 4.00 };
-    const tierBaseMapFemale = { beginner: 2.10, social: 2.50, intermediate: 2.95, semi_pro: 3.35, pro: 3.75 };
-    const baseTpr = selectedGender === 'Nữ' ? tierBaseMapFemale[tierVal] : tierBaseMapMale[tierVal];
-    const genderFloor = selectedGender === 'Nữ' ? 2.10 : 2.55;
+    const isFemale = selectedGender === 'Nữ';
+    const genderFloor = isFemale ? 2.10 : 2.55;
 
-    let finalTpr = baseTpr;
-    let elbowDisplay = '82°–158°';
-    let kneeDisplay = '126.0°';
-    let compositeDisplay = '74.0/100';
+    // 1. TÍNH ĐIỂM TPR ĐỘC LẬP TỪ BIOMECHANICS (KHÔNG LẤY HẠNG TỰ KHAI LÀM GỐC)
+    let bioTpr = genderFloor;
+    let unitTurnDisplay = 'Chờ duyệt';
+    let swingSpeedDisplay = 'Chờ duyệt';
+    let kneeDisplay = 'Chờ duyệt';
+    let compositeDisplay = 'URL Mode';
+    let racketPrepNum = 75;
+    let kneeLoadNum = 78;
     let techNote = '';
 
     if (bioMetrics) {
-      elbowDisplay = bioMetrics.elbowRange;
+      unitTurnDisplay = `${bioMetrics.racketPrepScore}/100`;
+      swingSpeedDisplay = `${bioMetrics.swingSpeedScore}/100`;
       kneeDisplay = bioMetrics.kneeAngle;
       compositeDisplay = `${bioMetrics.compositeScore}/100`;
-      const bioDelta = ((bioMetrics.compositeScore - 72) / 100) * 0.30;
-      finalTpr = Math.max(genderFloor, Math.min(4.50, baseTpr + bioDelta));
-      techNote = `AI trích xuất ${bioMetrics.detectedFrames} khung hình khớp xương tại vị trí ${selectedCourtPos} | Nhận diện: ${visualSummary}.`;
+      racketPrepNum = bioMetrics.racketPrepScore;
+      kneeLoadNum = bioMetrics.kneeLoadScore;
+
+      // Quy đổi phi tuyến từ 38 -> 97 điểm Biomechanics sang 2.10 -> 4.15 TPR
+      const normBio = Math.max(0, Math.min(1, (bioMetrics.compositeScore - 38) / 59));
+      bioTpr = isFemale
+        ? (2.10 + Math.pow(normBio, 1.15) * 1.65)
+        : (2.55 + Math.pow(normBio, 1.15) * 1.60);
+
+      techNote = `AI trích xuất ${bioMetrics.detectedFrames} khung hình (${bioMetrics.elbowRange}) tại ${selectedCourtPos} | Nhận diện: ${visualSummary}.`;
     } else {
-      finalTpr = Math.max(genderFloor, baseTpr);
-      elbowDisplay = 'Chờ duyệt';
-      kneeDisplay = 'Chờ duyệt';
-      compositeDisplay = 'URL Mode';
-      techNote = currentVideoMode === 'url'
-        ? `Hồ sơ thẩm định qua Link URL (${videoUrl}) | Nhận diện: ${visualSummary}.`
-        : `Áp mức điểm chuẩn hạng đăng ký & sàn ${selectedGender} | Nhận diện: ${visualSummary}.`;
+      techNote = `Hồ sơ sơ bộ qua Link URL (${videoUrl}) — áp mức sàn chuẩn ${selectedGender}, chờ Mod duyệt video | Nhận diện: ${visualSummary}.`;
     }
 
-    if (totalMatches >= 5 && (wins / totalMatches) > 0.65) {
-      finalTpr += 0.08;
+    // 2. KẾT HỢP LỊCH SỬ TRẬN ĐẤU THỰC TẾ (NẾU CÓ)
+    let finalTpr = bioTpr;
+    if (totalMatches > 0) {
+      const winRate = wins / totalMatches;
+      const matchWeight = Math.min(0.50, totalMatches / (totalMatches + 20));
+      const matchDelta = (winRate - 0.50) * 0.80;
+      finalTpr = Math.max(genderFloor, bioTpr + matchDelta * matchWeight);
     }
 
-    const floorLockTpr = Math.max(2.00, finalTpr - 0.15);
+    finalTpr = parseFloat(Math.max(genderFloor, Math.min(4.60, finalTpr)).toFixed(2));
+    const floorLockTpr = parseFloat(Math.max(2.00, finalTpr - 0.15).toFixed(2));
     const converted = convertTprRatings(finalTpr);
     const floorVtf = convertTprRatings(floorLockTpr).vtf;
+    const recommendedTier = getRecommendedTennisDivision(finalTpr, isFemale);
 
+    // 3. ĐỐI SOÁT CẢNH BÁO VƯỢT TRÌNH SO VỚI HẠNG DỰ KIẾN ĐĂNG KÝ
+    const tierCapMapMale = { beginner: 2.50, social: 3.00, intermediate: 3.40, semi_pro: 3.80, pro: 6.00 };
+    const tierCapMapFemale = { beginner: 2.25, social: 2.75, intermediate: 3.15, semi_pro: 3.55, pro: 6.00 };
+    const selectedCap = isFemale ? tierCapMapFemale[tierVal] : tierCapMapMale[tierVal];
+    const eligEl = document.getElementById('resEligibilityAlert');
+
+    if (finalTpr > selectedCap + 0.02) {
+      eligEl.style.color = '#f87171';
+      eligEl.innerText = `⚠️ CẢNH BÁO VƯỢT TRÌNH: Điểm AI (${finalTpr.toFixed(2)} TPR) vượt trần hạng dự kiến (≤ ${selectedCap.toFixed(2)} TPR)!`;
+    } else {
+      eligEl.style.color = '#38bdf8';
+      eligEl.innerText = `✅ HỢP LỆ HẠNG ĐẤU: Đạt chuẩn thi đấu hạng trần ≤ ${selectedCap.toFixed(2)} TPR`;
+    }
+
+    // 4. CẤP HUY HIỆU XÁC THỰC (TRUST TIER)
     const trustBadge = document.getElementById('resTrustBadge');
     const trustDesc = document.getElementById('resTrustDesc');
 
@@ -1041,11 +1153,11 @@
     } else if (bioMetrics) {
       trustBadge.className = 'badge-certified tick-badge-blue';
       trustBadge.innerText = '🔵 TICK XANH • AI TENNIS VERIFIED';
-      trustDesc.innerText = 'Xác thực động học Tennis AI • Đạt ≥ 5 trận giải hoặc Mod duyệt sẽ lên Tick Vàng';
+      trustDesc.innerText = 'Xác thực động học Tennis AI V2.0 • Đạt ≥ 5 trận giải hoặc Mod duyệt sẽ lên Tick Vàng';
     } else {
       trustBadge.className = 'badge-certified tick-badge-pending';
       trustBadge.innerText = '🟡 HỒ SƠ SƠ BỘ • CHỜ MOD DUYỆT';
-      trustDesc.innerText = 'Áp mức sàn chuẩn giới tính & hạng đăng ký • Chờ Mod kiểm tra video';
+      trustDesc.innerText = 'Áp mức sàn chuẩn giới tính • Chờ Mod kiểm tra video URL';
     }
 
     document.getElementById('resRating').innerText = `${finalTpr.toFixed(2)} TPR`;
@@ -1053,14 +1165,15 @@
     document.getElementById('resNtrp').innerText = `NTRP ${converted.ntrp}`;
     document.getElementById('resUtr').innerText = `UTR ${converted.utr}`;
     document.getElementById('resFloorLock').innerText = `🛡️ Khóa sàn chống rửa điểm: ${floorLockTpr.toFixed(2)} TPR (VTF ${floorVtf}) • Hiệu lực 90 ngày`;
-    document.getElementById('resTier').innerText = tierText;
+    document.getElementById('resTier').innerText = recommendedTier;
     document.getElementById('resTennIdTag').innerText = tennId;
 
     document.getElementById('resMaxScore').innerText = finalTpr.toFixed(2);
     document.getElementById('resMinScore').innerText = floorLockTpr.toFixed(2);
     document.getElementById('resVtfBig').innerText = converted.vtf;
 
-    document.getElementById('resElbow').innerText = elbowDisplay;
+    document.getElementById('resUnitTurn').innerText = unitTurnDisplay;
+    document.getElementById('resSwingSpeed').innerText = swingSpeedDisplay;
     document.getElementById('resKnee').innerText = kneeDisplay;
     document.getElementById('resComposite').innerText = compositeDisplay;
 
@@ -1068,13 +1181,15 @@
     document.getElementById('resAthleteSummary').innerText = `${fullName.toUpperCase()} (${selectedGender}) • CCCD: ${maskedCccd} • Thẻ: ${tennId}`;
     document.getElementById('resTechNote').innerText = techNote;
 
-    document.getElementById('resShaShort').innerText = `${cccdHash.slice(0, 12)}...${cccdHash.slice(-6)}`;
+    const sealSig = cccdHash.slice(0, 12).toUpperCase();
+    document.getElementById('resShaShort').innerText = `${cccdHash.slice(0, 10)}...${cccdHash.slice(-6)}`;
+    document.getElementById('resSealSig').innerText = `SEAL-${sealSig}`;
     document.getElementById('resPartnerName').innerText = activePartnerCode || 'TPR Official';
     document.getElementById('resIssuedDate').innerText = new Date().toLocaleDateString('vi-VN');
 
     const qrContainer = document.getElementById('passportQrCode');
     qrContainer.innerHTML = '';
-    const verifyUrl = `${window.location.origin}/?tennId=${encodeURIComponent(tennId)}`;
+    const verifyUrl = `${window.location.origin}/?tennId=${encodeURIComponent(tennId)}&tpr=${finalTpr.toFixed(2)}&sig=${sealSig}`;
     if (typeof QRCode !== 'undefined') {
       new QRCode(qrContainer, {
         text: verifyUrl,
@@ -1086,6 +1201,7 @@
       });
     }
 
+    // 5. ĐỒNG BỘ LÊN GOOGLE SHEETS (Athletes_TENNID + tự động ghi mốc vào Rating_Timeline)
     try {
       fetch(GOOGLE_SCRIPT_BACKEND, {
         method: 'POST',
@@ -1103,14 +1219,15 @@
           vtfPoint: converted.vtf,
           ntrp: converted.ntrp,
           utr: converted.utr,
-          tier: tierText,
+          tier: recommendedTier,
           visualProfile: visualSummary,
           biomechanics: {
-            elbow: elbowDisplay,
-            knee: kneeDisplay,
+            racketPrep: racketPrepNum,
+            kneeLoad: kneeLoadNum,
+            swingSpeed: swingSpeedDisplay,
             composite: compositeDisplay
           },
-          videoUrl: currentVideoMode === 'url' ? videoUrl : 'LOCAL_AI_VERIFIED'
+          videoRef: currentVideoMode === 'url' ? videoUrl : 'LOCAL_AI_VERIFIED_V2'
         })
       }).catch(() => {});
     } catch (e) {}
@@ -1154,98 +1271,6 @@
     selectedVideoFile = null;
     document.getElementById('fileNameDisplay').innerText = 'Bấm vào đây để chọn clip đánh Tennis từ máy (.mp4 / .mov)';
   };
-</script><!-- TỰ ĐỘNG TÍCH HỢP NÚT HLV & LỚP TẬP VÀO MENU ĐIỀU HƯỚNG -->
-<script>
-(function injectCoachNavButton() {
-  document.addEventListener('DOMContentLoaded', function() {
-    const navBar = document.querySelector('.tpr-global-nav, .pvr-global-nav');
-    if (!navBar || navBar.querySelector('a[href="/coaches"]')) return;
-
-    const isTpr = navBar.classList.contains('tpr-global-nav');
-    const coachLink = document.createElement('a');
-    coachLink.href = '/coaches';
-    coachLink.className = isTpr ? 'tpr-nav-pill' : 'pvr-nav-pill';
-    coachLink.style.cssText = 'background:#0369a1; color:#e0f2fe !important; border:1px solid #38bdf8;';
-    coachLink.innerHTML = '🎓 HLV & Lớp Tập';
-
-    if (window.location.pathname.includes('/coaches')) {
-      coachLink.style.boxShadow = '0 0 0 2px #fff';
-    }
-
-    // Chèn ngay trước nút "Quản Trị Mod" (/admin) để bố cục cân đối nhất
-    const adminLink = navBar.querySelector('a[href="/admin"]');
-    if (adminLink) {
-      navBar.insertBefore(coachLink, adminLink);
-    } else {
-      navBar.appendChild(coachLink);
-    }
-  });
-})();
-</script><script>
-(function injectLadderNavButton() {
-  function run() {
-    if (document.querySelector('a[href="/ladder"], a[href="ladder.html"]')) return;
-    const refLink = document.querySelector('a[href="/coaches"], a[href="/athletes"], a[href="athletes.html"]');
-    if (!refLink || !refLink.parentElement) return;
-
-    const ladderLink = document.createElement('a');
-    ladderLink.href = refLink.getAttribute('href').endsWith('.html') ? 'ladder.html' : '/ladder';
-    ladderLink.className = refLink.className;
-    ladderLink.style.cssText = 'background:#4c1d95; color:#f3e8ff !important; border:1px solid #c084fc;';
-    ladderLink.innerHTML = '⚔️ Thang CLB & Huy Hiệu';
-
-    refLink.parentElement.insertBefore(ladderLink, refLink.nextSibling);
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', run);
-  } else {
-    run();
-  }
-})();
-</script><script>
-(function injectTimelineNavButton() {
-  function run() {
-    if (document.querySelector('a[href="/timeline"], a[href="timeline.html"]')) return;
-    const refLink = document.querySelector('a[href="/ladder"], a[href="ladder.html"], a[href="/athletes"], a[href="athletes.html"]');
-    if (!refLink || !refLink.parentElement) return;
-
-    const isHtmlExt = (refLink.getAttribute('href') || '').endsWith('.html');
-    const tlLink = document.createElement('a');
-    tlLink.href = isHtmlExt ? 'timeline.html' : '/timeline';
-    tlLink.className = refLink.className;
-    tlLink.style.cssText = 'background:linear-gradient(135deg, #059669, #0284c7); color:#fff !important; border:1px solid #a3e635;';
-    tlLink.innerHTML = '📈 Tiến Độ & Highlight';
-
-    refLink.parentElement.insertBefore(tlLink, refLink.nextSibling);
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', run);
-  } else {
-    run();
-  }
-})();
-</script><script>
-(function injectGearNavButton() {
-  function run() {
-    if (document.querySelector('a[href="/gear"], a[href="gear.html"]')) return;
-    const refLink = document.querySelector('a[href="/timeline"], a[href="timeline.html"], a[href="/ladder"], a[href="ladder.html"], a[href="/athletes"]');
-    if (!refLink || !refLink.parentElement) return;
-
-    const isHtmlExt = (refLink.getAttribute('href') || '').endsWith('.html');
-    const gearLink = document.createElement('a');
-    gearLink.href = isHtmlExt ? 'gear.html' : '/gear';
-    gearLink.className = refLink.className;
-    gearLink.style.cssText = 'background:linear-gradient(135deg, #ea580c, #eab308); color:#000 !important; border:1px solid #fff;';
-    gearLink.innerHTML = '🛍️ Chợ Dụng Cụ';
-
-    refLink.parentElement.insertBefore(gearLink, refLink.nextSibling);
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', run);
-  } else {
-    run();
-  }
-})();
 </script>
 </body>
 </html>
