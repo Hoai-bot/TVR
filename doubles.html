@@ -875,7 +875,7 @@
           </div>
 
           <div style="display:flex; gap:8px; margin-top:6px;">
-            <a href="https://zalo.me/${p.phone}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="flex:1;">
+            <a href="https://zalo.me/${(p.phone || "").toString().replace(/[^0-9]/g, "").replace(/^84/, "0")}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="flex:1;">
               💬 Nhắn Zalo (${p.phone.slice(0, 4)}***)
             </a>
             <button type="button" class="btn-primary" style="background:#334155;" onclick="showToast('🤝 Đã gửi lời mời ghép cặp tới ${p.name}!')">
@@ -958,7 +958,7 @@
             <button type="button" class="btn-primary" style="flex:1; ${slotsLeft === 0 ? 'opacity:0.5; cursor:not-allowed;' : ''}" ${slotsLeft === 0 ? 'disabled' : ''} onclick="joinSocialHit('${h.id}')">
               ✋ Xin Vào Kèo (${slotsLeft > 0 ? '+1 Slot' : 'Full'})
             </button>
-            <a href="https://zalo.me/${h.phone}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="background:#334155;">
+            <a href="https://zalo.me/${(h.phone || "").toString().replace(/[^0-9]/g, "").replace(/^84/, "0")}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="background:#334155;">
               💬 Zalo
             </a>
           </div>
